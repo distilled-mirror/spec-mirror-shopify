@@ -1197,11 +1197,11 @@
       {
         "kind": "OBJECT",
         "name": "Abandonment",
-        "description": "Tracks a [customer](https://shopify.dev/docs/api/admin-graphql/latest/objects/Customer)'s incomplete shopping journey, whether they abandoned while browsing [products](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product), adding items to cart, or during checkout. Provides data about the customer's behavior and products they interacted with.\n\nThe abandonment includes fields that indicate whether the customer has completed any [orders](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order) or [draft orders](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrder) after the abandonment occurred. It also tracks when emails were sent and how long since the customer's last activity across different abandonment types.",
+        "description": "Records a [customer](https://shopify.dev/docs/api/admin-graphql/latest/objects/Customer) leaving without buying: while browsing [products](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product), after adding products to the cart, or during checkout. Includes the products involved, whether the customer placed an [order](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order) or [draft order](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrder) afterward, and the state of the abandonment email. Apps and marketing automations read it to decide whether and when to follow up with the customer.",
         "fields": [
           {
             "name": "abandonedCheckoutPayload",
-            "description": "The abandonment payload for the abandoned checkout.",
+            "description": "The [abandoned checkout](https://shopify.dev/docs/api/admin-graphql/latest/objects/AbandonedCheckout) linked to this abandonment. Returns `null` when the abandonment has no linked abandoned checkout.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -1213,7 +1213,7 @@
           },
           {
             "name": "abandonmentType",
-            "description": "The abandonment type.",
+            "description": "The stage at which the customer abandoned their visit: `BROWSE` after viewing products, `CART` after adding products to the cart, or `CHECKOUT` during checkout.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1229,7 +1229,7 @@
           },
           {
             "name": "app",
-            "description": "The app associated with an abandoned checkout.",
+            "description": "The [app](https://shopify.dev/docs/api/admin-graphql/latest/objects/App) that the abandonment came from. Browse and cart abandonments return the Online Store. A checkout abandonment returns the app that created the checkout, or the Online Store when the checkout can't be read.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1245,7 +1245,7 @@
           },
           {
             "name": "cartUrl",
-            "description": "Permalink to the cart page.",
+            "description": "A URL to the cart on the shop's domain, pre-filled with the variant ID and quantity of each product the customer added to the cart. Returns `null` when the abandonment has no recorded products added to the cart.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -1257,7 +1257,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the abandonment was created.",
+            "description": "The date and time when Shopify recorded the abandonment.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1273,7 +1273,7 @@
           },
           {
             "name": "customer",
-            "description": "The customer who abandoned this event.",
+            "description": "The [customer](https://shopify.dev/docs/api/admin-graphql/latest/objects/Customer) who abandoned the visit, cart, or checkout. Returns an error when the customer has been deleted.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1289,7 +1289,7 @@
           },
           {
             "name": "customerHasNoDraftOrderSinceAbandonment",
-            "description": "Whether the customer has a draft order since this abandonment has been abandoned.",
+            "description": "Whether the customer has no draft orders created since this abandonment. Returns `true` when the customer has no draft orders in the shop or their most recent draft order was created before the abandonment, and `false` when the customer record doesn't exist.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1305,7 +1305,7 @@
           },
           {
             "name": "customerHasNoOrderSinceAbandonment",
-            "description": "Whether the customer has completed an order since this checkout has been abandoned.",
+            "description": "Whether the customer has placed no orders since this abandonment. Returns `true` when the customer has no orders or their most recent order was created before the abandonment, and `false` when the customer record doesn't exist.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1321,7 +1321,7 @@
           },
           {
             "name": "daysSinceLastAbandonmentEmail",
-            "description": "The number of days since the last abandonment email was sent to the customer.",
+            "description": "The number of whole days since an abandonment email was last sent to the customer, across all of the customer's abandonments in the shop. Returns `9999` when no email has been sent. Returns an error when the customer has been deleted.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1337,7 +1337,7 @@
           },
           {
             "name": "emailSentAt",
-            "description": "When the email was sent, if that's the case.",
+            "description": "The date and time when the abandonment email was sent to the customer. Returns `null` when no send time was recorded, such as when the email hasn't been sent.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -1349,7 +1349,7 @@
           },
           {
             "name": "emailState",
-            "description": "The email state (e.g., sent or not sent).",
+            "description": "The state of the abandonment email to the customer: not sent, scheduled, or sent. Returns `null` when no email state was recorded.",
             "args": [],
             "type": {
               "kind": "ENUM",
@@ -1361,7 +1361,7 @@
           },
           {
             "name": "hoursSinceLastAbandonedCheckout",
-            "description": "The number of hours since the customer has last abandoned a checkout.",
+            "description": "The number of hours between this abandonment and the customer's previous checkout abandonment in the shop, rounded to two decimal places. The previous checkout abandonment is the second most recent checkout abandonment at or before this abandonment's date, so for a checkout abandonment it's the one before this one. Returns the largest double-precision float value (`1.7976931348623157e+308`) when there's no previous checkout abandonment.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -1389,7 +1389,7 @@
           },
           {
             "name": "inventoryAvailable",
-            "description": "Whether the products in abandonment are available.",
+            "description": "Whether any of the abandoned products are in stock. A browse abandonment checks the products viewed, a cart abandonment checks the products added to the cart, and a checkout abandonment checks the checkout's line items. For browse and cart abandonments, a product that doesn't track inventory counts as available. Returns `false` when there are no products to check or the checkout can't be read.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1405,7 +1405,7 @@
           },
           {
             "name": "isFromCustomStorefront",
-            "description": "Whether the abandonment event comes from a custom storefront channel.",
+            "description": "Whether this is a checkout abandonment from a checkout created through the Hydrogen or Headless sales channel. Always `false` for browse and cart abandonments, and when the checkout can't be read.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1421,7 +1421,7 @@
           },
           {
             "name": "isFromOnlineStore",
-            "description": "Whether the abandonment event comes from the Online Store sales channel.",
+            "description": "Whether the abandonment counts as coming from the Online Store sales channel. Always `true` for browse and cart abandonments. A checkout abandonment returns `true` whenever its checkout can be read, whichever sales channel created the checkout, and `false` when it can't.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1437,7 +1437,7 @@
           },
           {
             "name": "isFromShopApp",
-            "description": "Whether the abandonment event comes from the Shop app sales channel.",
+            "description": "Whether this is a checkout abandonment from a checkout created through the Shop app sales channel. Always `false` for browse and cart abandonments, and when the checkout can't be read.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1453,7 +1453,7 @@
           },
           {
             "name": "isFromShopPay",
-            "description": "Whether the abandonment event comes from Shop Pay.",
+            "description": "Whether this is a checkout abandonment where the customer used Shop Pay and gave a phone number to opt in. Always `false` for browse and cart abandonments, and when the checkout can't be read.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1469,7 +1469,7 @@
           },
           {
             "name": "isMostSignificantAbandonment",
-            "description": "Whether the customer didn't complete another most significant step since this abandonment.",
+            "description": "Whether this abandonment is the furthest stage the customer reached without ordering afterward. Returns `false` when the customer placed an order after this abandonment was emitted. Otherwise, compares the customer's abandonments emitted later: returns `true` when there are none, when all of them are browse abandonments and this one isn't, or when this is a checkout abandonment and none of them is. A browse abandonment with later abandonments is never the most significant. Returns an error when the abandonment has no emission date.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1485,7 +1485,7 @@
           },
           {
             "name": "lastBrowseAbandonmentDate",
-            "description": "The date for the latest browse abandonment.",
+            "description": "The date of the customer's most recent browse abandonment in the shop, other than this one. Returns a placeholder date of January 1, 2006 when the customer has no other browse abandonment.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1501,7 +1501,7 @@
           },
           {
             "name": "lastCartAbandonmentDate",
-            "description": "The date for the latest cart abandonment.",
+            "description": "The date of the customer's most recent cart abandonment in the shop, other than this one. Returns a placeholder date of January 1, 2006 when the customer has no other cart abandonment.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1517,7 +1517,7 @@
           },
           {
             "name": "lastCheckoutAbandonmentDate",
-            "description": "The date for the latest checkout abandonment.",
+            "description": "The date of the customer's most recent checkout abandonment in the shop, other than this one. Returns a placeholder date of January 1, 2006 when the customer has no other checkout abandonment.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1533,7 +1533,7 @@
           },
           {
             "name": "mostRecentStep",
-            "description": "The most recent step type.",
+            "description": "The last abandonment stage recorded for the customer's visit. Returns the same value as `abandonmentType` when no step was recorded.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -1549,7 +1549,7 @@
           },
           {
             "name": "productsAddedToCart",
-            "description": "The products added to the cart during the customer abandoned visit.",
+            "description": "A list of products that the customer added to the cart, with the variant and quantity of each. For a checkout abandonment, the list holds the products in the checkout's line items, and it's empty when the checkout can't be read.",
             "args": [
               {
                 "name": "first",
@@ -1616,7 +1616,7 @@
           },
           {
             "name": "productsViewed",
-            "description": "The products viewed during the customer abandoned visit.",
+            "description": "A list of products that the customer viewed during the visit that ended in this abandonment. Each product appears once, with the variant from its most recent view. By default, the products viewed the most times come first, and products with the same count are ordered from most recently viewed.",
             "args": [
               {
                 "name": "first",
@@ -1683,7 +1683,7 @@
           },
           {
             "name": "visitStartedAt",
-            "description": "The date and time when the visit started.",
+            "description": "The date and time when the customer's visit that ended in this abandonment started. Returns `null` when no visit start time was recorded.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -7311,19 +7311,19 @@
         "enumValues": [
           {
             "name": "APP_TITLE",
-            "description": "Sort by the `app_title` value.",
+            "description": "Sort by the [`title`](https://shopify.dev/docs/api/admin-graphql/latest/objects/App#field-App.fields.title) field of the installed app, which is the app's name. Sorting ignores letter case.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "ID",
-            "description": "Sort by the `id` value.",
+            "description": "Sort by the [`id`](https://shopify.dev/docs/api/admin-graphql/latest/objects/AppInstallation#field-AppInstallation.fields.id) field of the app installation.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "INSTALLED_AT",
-            "description": "Sort by the `installed_at` value.",
+            "description": "Sort by the date and time when the app was installed on the shop. This is the default sort key.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -8320,7 +8320,7 @@
       {
         "kind": "OBJECT",
         "name": "AppRevokeAccessScopesAppRevokeScopeError",
-        "description": "Represents an error that happens while revoking a granted scope.",
+        "description": "An error that `appRevokeAccessScopes` returns when it can't revoke the requested access scopes. The `code` field says why the mutation refused the request.",
         "fields": [
           {
             "name": "code",
@@ -8392,43 +8392,43 @@
         "enumValues": [
           {
             "name": "MISSING_SOURCE_APP",
-            "description": "No app found on the access token.",
+            "description": "The request's access token doesn't belong to an app.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "APPLICATION_CANNOT_BE_FOUND",
-            "description": "The application cannot be found.",
+            "description": "No app exists with the requested app ID.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "UNKNOWN_SCOPES",
-            "description": "The requested list of scopes to revoke includes invalid handles.",
+            "description": "One or more of the listed scopes isn't a known access scope handle. Nothing was revoked.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CANNOT_REVOKE_REQUIRED_SCOPES",
-            "description": "Required scopes cannot be revoked.",
+            "description": "One or more of the listed scopes is in the app's declared required scopes, or is a read scope that a required write scope implies. Required scopes can't be revoked. Nothing was revoked.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CANNOT_REVOKE_IMPLIED_SCOPES",
-            "description": "Already granted implied scopes cannot be revoked.",
+            "description": "One or more of the listed read scopes is granted only because the app holds the matching write scope, for example `read_products` when `write_products` is granted. Revoke the write scope instead. Nothing was revoked.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CANNOT_REVOKE_UNDECLARED_SCOPES",
-            "description": "Cannot revoke optional scopes that haven't been declared.",
+            "description": "The app's access scope configuration doesn't declare its required scopes, so the app can't revoke scopes. This happens when the app uses the legacy installation flow (`use_legacy_install_flow`) or doesn't declare a `scopes` field. Nothing was revoked.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "APP_NOT_INSTALLED",
-            "description": "App is not installed on shop.",
+            "description": "The app isn't installed on the shop. Nothing was revoked.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -8442,7 +8442,7 @@
         "fields": [
           {
             "name": "revoked",
-            "description": "The list of scope handles that have been revoked.",
+            "description": "A list of the access scopes that the mutation removed from the app's installation. Includes only the listed scopes that the app was granted. Returns `null` when the mutation returns `userErrors`.",
             "args": [],
             "type": {
               "kind": "LIST",
@@ -37375,25 +37375,25 @@
         "enumValues": [
           {
             "name": "CREATED_AT",
-            "description": "Sort by the `created_at` value.",
+            "description": "Sort by [`createdAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration#field-createdAt), the date and time when the configuration was created.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "EDITED_AT",
-            "description": "Sort by the `edited_at` value.",
+            "description": "Sort by [`editedAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration#field-editedAt), the date and time when the configuration was last edited.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "ID",
-            "description": "Sort by the `id` value.",
+            "description": "Sort by [`id`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration#field-id). Within a shop, this orders configurations by when they were created.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "IS_PUBLISHED",
-            "description": "Sort by the `is_published` value.",
+            "description": "Sort by [`isPublished`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration#field-isPublished), whether the configuration is the shop's published configuration.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -56310,12 +56310,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "CollectionUpdateInput",
-        "description": "The input fields required to update a collection.",
+        "description": "The input fields for the `collection` argument of the\n[`collectionUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/collectionUpdate)\nmutation. The `id` field identifies the collection to update and is required. All other fields are optional,\nand the mutation changes only the fields that you pass, except that `seo` sets both the SEO title and the SEO\ndescription. Use `title`, `descriptionHtml`, `handle`, `image`,\n`seo`, `sortOrder`, `templateSuffix`, and `metafields` to change the collection's details, and\n`sourcesToCreate`, `sourcesToUpdate`, and `sourcesToDelete` to change which products the collection includes.",
         "fields": null,
         "inputFields": [
           {
             "name": "descriptionHtml",
-            "description": "The description of the collection, in HTML format.",
+            "description": "The description of the collection, in HTML format. Pass an empty string to remove the description. When\nyou omit this field or pass `null`, the description doesn't change.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -56325,7 +56325,7 @@
           },
           {
             "name": "handle",
-            "description": "A unique human-friendly string for the collection. Automatically generated from the collection's title.",
+            "description": "A unique, human-friendly string for the collection. The handle forms the path of the collection's online\nstore URL, `/collections/{handle}`. When you omit this field or pass an empty value, the handle doesn't\nchange. To redirect the old URL to the new one when you change the handle, set `redirectNewHandle` to\n`true`.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -56335,7 +56335,7 @@
           },
           {
             "name": "id",
-            "description": "Specifies the collection to update.",
+            "description": "The ID of the collection to update, for example `gid://shopify/Collection/1234567890`. Required. When you\nomit it, or no collection in the shop has this ID, the mutation returns a user error.",
             "type": {
               "kind": "SCALAR",
               "name": "ID",
@@ -56345,7 +56345,7 @@
           },
           {
             "name": "image",
-            "description": "The image associated with the collection.",
+            "description": "The image to show for the collection. Pass `null` to remove the collection's current image. When you omit\nthis field, the image doesn't change.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "ImageInput",
@@ -56355,7 +56355,7 @@
           },
           {
             "name": "templateSuffix",
-            "description": "The theme template used when viewing the collection in a store.",
+            "description": "The suffix of the Liquid template that the online store uses to show the collection. For example, if the\nvalue is `custom`, then the collection uses the `collection.custom.liquid` template. When you omit this\nfield or pass `null`, the template doesn't change.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -56365,7 +56365,7 @@
           },
           {
             "name": "sortOrder",
-            "description": "The order in which the collection's products are sorted.",
+            "description": "The order in which the collection's products are sorted. When you omit this field, the sort order doesn't\nchange. To set the order of the products yourself, use `MANUAL` and then the\n[`collectionReorderProducts`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/collectionReorderProducts)\nmutation.",
             "type": {
               "kind": "ENUM",
               "name": "CollectionSortOrder",
@@ -56375,7 +56375,7 @@
           },
           {
             "name": "title",
-            "description": "The title of the collection.",
+            "description": "The title of the collection, which customers see. When you omit this field or pass an empty value, the\ntitle doesn't change.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -56385,7 +56385,7 @@
           },
           {
             "name": "metafields",
-            "description": "The metafields to associate with the collection.",
+            "description": "A list of metafields to create or update on the collection. To update an existing metafield, pass its ID,\nwhich must belong to a metafield of this collection.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -56403,7 +56403,7 @@
           },
           {
             "name": "seo",
-            "description": "SEO information for the collection.",
+            "description": "The title and description that search engines show for the collection. When you pass this field, the\nmutation sets both the SEO title and the SEO description, and clears the one that you leave out. To change\nonly one, pass the current value of the other. When you omit this field, neither value changes.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "SEOInput",
@@ -56413,7 +56413,7 @@
           },
           {
             "name": "redirectNewHandle",
-            "description": "Indicates whether a redirect is required after a new handle has been provided.\nIf true, then the old handle is redirected to the new one automatically.",
+            "description": "Whether to create a URL redirect from the collection's old handle to its new handle when this update changes\n`handle`. Defaults to `false`.",
             "type": {
               "kind": "SCALAR",
               "name": "Boolean",
@@ -56423,7 +56423,7 @@
           },
           {
             "name": "sourcesToDelete",
-            "description": "The IDs of the sources to delete from the collection.",
+            "description": "A list of the IDs of sources to remove from the collection, up to 250 per request. Each ID must belong to a\nsource of this collection. A source can't be listed in both `sourcesToDelete` and `sourcesToUpdate`.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -56441,7 +56441,7 @@
           },
           {
             "name": "sourcesToCreate",
-            "description": "The sources to create for the collection.",
+            "description": "A list of sources to add to the collection, up to 250 per request. Each source adds products to the\ncollection, such as products that match conditions or products that you select. After the sources in\n`sourcesToDelete` are removed and these sources are added, the collection can have at most 10 sources by\ndefault.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -56459,7 +56459,7 @@
           },
           {
             "name": "sourcesToUpdate",
-            "description": "The sources to update for the collection.",
+            "description": "A list of changes to the collection's existing sources, one entry per source, up to 250 per request. Each\nsource can appear only once, can't also be listed in `sourcesToDelete`, and the list can't have more\nentries than the collection's source limit, which is 10 by default.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -56487,7 +56487,7 @@
         "fields": [
           {
             "name": "collection",
-            "description": "The updated collection.",
+            "description": "The updated collection. When the update fails, this can be `null`, so check `userErrors` first.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -56499,7 +56499,7 @@
           },
           {
             "name": "job",
-            "description": "The asynchronous job updating the products based on the new rule set.",
+            "description": "The background job that updates which products the collection includes after an update through the\ndeprecated `input` argument changes the collection's conditions. Query the job to check whether it's done.\nReturns `null` when no job was started. Always `null` when you pass the `collection` argument.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -70016,12 +70016,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "CustomShippingPackageInput",
-        "description": "The input fields for a custom shipping package used to pack shipment.",
+        "description": "The input fields for the new values of a shop's saved shipping package, used by the [`shippingPackageUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/shippingPackageUpdate) mutation. No field is required: the update changes only the fields that you include. Include `dimensions` and `weight` together, because they're saved together.",
         "fields": null,
         "inputFields": [
           {
             "name": "weight",
-            "description": "Weight of the empty shipping package.",
+            "description": "The weight of the empty shipping package. The value must be at least 0 and less than 1,000,000 in the given unit. If you leave out `weight` and include `dimensions`, then the package's saved weight is cleared.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "WeightInput",
@@ -70031,7 +70031,7 @@
           },
           {
             "name": "dimensions",
-            "description": "Outside dimensions of the empty shipping package.",
+            "description": "The outside dimensions of the empty shipping package. Each dimension must be greater than 0 and less than 1,000,000 in the given unit. When you also set `type` to `ENVELOPE`, the height that you send is replaced with 0.75 inches, converted to the given unit.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "ObjectDimensionsInput",
@@ -70041,7 +70041,7 @@
           },
           {
             "name": "default",
-            "description": "The default package is the one used to calculate shipping costs on checkout.",
+            "description": "Whether to make the package the shop's default package. Shopify uses the default package to calculate carrier shipping rates at checkout when no other package is selected for the items. `true` makes the package the default. `false` leaves the shop's current default package unchanged, and never unsets it.",
             "type": {
               "kind": "SCALAR",
               "name": "Boolean",
@@ -70051,7 +70051,7 @@
           },
           {
             "name": "name",
-            "description": "Descriptive name for the package.",
+            "description": "The name that the merchant sees for the package, such as `Small mailer box`. The name can have at most 255 characters. If you send a blank or `null` name, then it's ignored and the package keeps its current name. A shop can't have two custom packages with the same name, dimensions, and weight.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -70061,7 +70061,7 @@
           },
           {
             "name": "type",
-            "description": "Type of package.",
+            "description": "The kind of package, such as a box or an envelope. You can't set it to `FLAT_RATE`, because carrier flat-rate packages can't be updated.",
             "type": {
               "kind": "ENUM",
               "name": "ShippingPackageType",
@@ -71470,7 +71470,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the customer account page was created.",
+            "description": "The date and time when the page was created, in ISO 8601 format.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71502,7 +71502,7 @@
           },
           {
             "name": "handle",
-            "description": "A unique, human-friendly string for the customer account page.",
+            "description": "A human-friendly identifier for the page, unique among the shop's customer account pages that aren't deleted. Leading and trailing whitespace is removed, and app extension page handles are stored in lowercase. For a native page, the handle is the last segment of the page's URL in customer accounts, such as `orders`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71518,7 +71518,7 @@
           },
           {
             "name": "id",
-            "description": "The unique ID for the customer account page.",
+            "description": "A globally-unique ID for the customer account page.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71534,7 +71534,7 @@
           },
           {
             "name": "title",
-            "description": "The title of the customer account page.",
+            "description": "The page's title. Every page has a title, and leading and trailing whitespace is removed when the page is saved.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71577,7 +71577,7 @@
         "fields": [
           {
             "name": "createdAt",
-            "description": "The date and time when the customer account page was created.",
+            "description": "The date and time when the page was created, in ISO 8601 format.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71609,7 +71609,7 @@
           },
           {
             "name": "handle",
-            "description": "A unique, human-friendly string for the customer account page.",
+            "description": "A human-friendly identifier for the page, unique among the shop's customer account pages that aren't deleted. Leading and trailing whitespace is removed, and app extension page handles are stored in lowercase. For a native page, the handle is the last segment of the page's URL in customer accounts, such as `orders`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71625,7 +71625,7 @@
           },
           {
             "name": "id",
-            "description": "The unique ID for the customer account page.",
+            "description": "A globally-unique ID for the customer account page.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71657,7 +71657,7 @@
           },
           {
             "name": "title",
-            "description": "The title of the customer account page.",
+            "description": "The page's title. Every page has a title, and leading and trailing whitespace is removed when the page is saved.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71731,11 +71731,11 @@
       {
         "kind": "INTERFACE",
         "name": "CustomerAccountPage",
-        "description": "A customer account page.",
+        "description": "A page in the shop's customer accounts that a [`MenuItem`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MenuItem) of type `CUSTOMER_ACCOUNT_PAGE` can link to through its `resourceId`. A page is either a [`CustomerAccountNativePage`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CustomerAccountNativePage), which Shopify provides (such as the orders, profile, or settings page), or a [`CustomerAccountAppExtensionPage`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CustomerAccountAppExtensionPage), which an app's full-page extension adds. Apps read these pages with the [`customerAccountPages`](https://shopify.dev/docs/api/admin-graphql/latest/queries/customerAccountPages) and [`customerAccountPage`](https://shopify.dev/docs/api/admin-graphql/latest/queries/customerAccountPage) queries, for example to build menu links.",
         "fields": [
           {
             "name": "createdAt",
-            "description": "The date and time when the customer account page was created.",
+            "description": "The date and time when the page was created, in ISO 8601 format.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71767,7 +71767,7 @@
           },
           {
             "name": "handle",
-            "description": "A unique, human-friendly string for the customer account page.",
+            "description": "A human-friendly identifier for the page, unique among the shop's customer account pages that aren't deleted. Leading and trailing whitespace is removed, and app extension page handles are stored in lowercase. For a native page, the handle is the last segment of the page's URL in customer accounts, such as `orders`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71783,7 +71783,7 @@
           },
           {
             "name": "id",
-            "description": "The unique ID for the customer account page.",
+            "description": "A globally-unique ID for the customer account page.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -71799,7 +71799,7 @@
           },
           {
             "name": "title",
-            "description": "The title of the customer account page.",
+            "description": "The page's title. Every page has a title, and leading and trailing whitespace is removed when the page is saved.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -80822,7 +80822,7 @@
       {
         "kind": "SCALAR",
         "name": "Date",
-        "description": "Represents an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)-encoded date string.\nFor example, September 7, 2019 is represented as `\"2019-07-16\"`.\n",
+        "description": "Represents a calendar date as an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601)-encoded string in `YYYY-MM-DD` format.\nFor example, September 7, 2019 is represented as `\"2019-09-07\"`.\n\nAn input value must use `YYYY-MM-DD` format, with a four-digit year and a two-digit month and day.\nFrom API version 2026-04, every returned value is a date only, with no time or time zone,\nand a date and time value is returned as its UTC date.\n",
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -103268,12 +103268,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "DiscountEffectInput",
-        "description": "The input fields for how the discount will be applied. Currently, only percentage off is supported.",
+        "description": "The input fields for the discount that a Buy X Get Y (BXGY) discount applies to the items that the customer gets.\nSet it in the `effect` field of\n[`DiscountOnQuantityInput`](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/DiscountOnQuantityInput)\nwhen you create or update a BXGY discount with\n[`discountCodeBxgyCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/discountCodeBxgyCreate),\n[`discountCodeBxgyUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/discountCodeBxgyUpdate),\n[`discountAutomaticBxgyCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/discountAutomaticBxgyCreate),\nor [`discountAutomaticBxgyUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/discountAutomaticBxgyUpdate).\nSpecify either `percentage` for a percentage off or `amount` for a fixed amount off.",
         "fields": null,
         "inputFields": [
           {
             "name": "percentage",
-            "description": "The percentage value of the discount. Value must be between 0.00 - 1.00.",
+            "description": "The percentage off each item that the customer gets, as a decimal fraction between 0.00 and 1.00.\nFor example, `0.5` is 50% off and `1.0` makes the items free.\nAutomatic discounts require a value of at least 0.01.\nA value outside the allowed range returns the `VALUE_OUTSIDE_RANGE` user error.\nThe value is rounded to four decimal places.\nWhen you specify both `percentage` and `amount`, `percentage` is used and `amount` is ignored.",
             "type": {
               "kind": "SCALAR",
               "name": "Float",
@@ -103283,7 +103283,7 @@
           },
           {
             "name": "amount",
-            "description": "The value of the discount.",
+            "description": "The fixed amount off each item that the customer gets, in the shop's currency.\nSpecify a positive decimal, such as `9.00`.\nCode discounts reject a negative value, and automatic discounts require a value greater than 0.\nWhen `percentage` is also specified, `amount` is ignored.",
             "type": {
               "kind": "SCALAR",
               "name": "Decimal",
@@ -111618,11 +111618,11 @@
       {
         "kind": "OBJECT",
         "name": "DraftOrderPlatformDiscount",
-        "description": "The platform discounts applied to the draft order.",
+        "description": "A Shopify discount, either automatic or applied with a code, that applies to a [`DraftOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrder) or [`CalculatedDraftOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CalculatedDraftOrder). It differs from the custom discount that the merchant sets in [`appliedDiscount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrder#field-DraftOrder.fields.appliedDiscount). Read it from the `platformDiscounts` field to show which discounts apply, their amounts, and how each one is allocated to line items through [`DraftOrderPlatformDiscountAllocation`](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrderPlatformDiscountAllocation).",
         "fields": [
           {
             "name": "allocations",
-            "description": "Price reduction allocations across the draft order's lines.",
+            "description": "A list of [`DraftOrderPlatformDiscountAllocation`](https://shopify.dev/docs/api/admin-graphql/latest/objects/DraftOrderPlatformDiscountAllocation) objects that show how the discount's amount is distributed across the draft order's line items.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111646,7 +111646,7 @@
           },
           {
             "name": "automaticDiscount",
-            "description": "Whether the discount is an automatic discount.",
+            "description": "Whether the discount applies automatically, without a discount code.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111662,7 +111662,7 @@
           },
           {
             "name": "bxgyDiscount",
-            "description": "Whether the discount is a buy x get y discount.",
+            "description": "Whether the discount is a Buy X Get Y discount, which discounts items when the buyer buys other qualifying items.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111678,7 +111678,7 @@
           },
           {
             "name": "code",
-            "description": "If a code-based discount, the code used to add the discount.",
+            "description": "The discount code that applied the discount. Returns `null` for automatic discounts.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -111706,7 +111706,7 @@
           },
           {
             "name": "discountClasses",
-            "description": "The discount classes.",
+            "description": "A list of the [`DiscountClass`](https://shopify.dev/docs/api/admin-graphql/latest/enums/DiscountClass) values of the discount, such as `PRODUCT`, `ORDER`, or `SHIPPING`. When the discount was deleted and is no longer available, the list contains the classes that the discount applied as on this draft order, or is empty.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111730,7 +111730,7 @@
           },
           {
             "name": "discountNode",
-            "description": "The discount node for the platform discount.",
+            "description": "The [`DiscountNode`](https://shopify.dev/docs/api/admin-graphql/latest/objects/DiscountNode) for the discount that this platform discount comes from. Returns `null` when the caller can't read the discount with the `discountNode` query, or when the discount was deleted and is no longer available.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -111742,7 +111742,7 @@
           },
           {
             "name": "id",
-            "description": "The ID of the discount.",
+            "description": "A globally-unique ID for the platform discount. Returns `null` when the discount isn't saved, such as on a calculated draft order from `draftOrderCalculate`.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -111754,7 +111754,7 @@
           },
           {
             "name": "presentationLevel",
-            "description": "Whether the discount is line, order or shipping level.",
+            "description": "The level that the discount applies at: `line_level` for a product discount, `order_level` for an order discount, or `shipping_level` for a shipping discount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111770,7 +111770,7 @@
           },
           {
             "name": "shortSummary",
-            "description": "The short summary of the discount.",
+            "description": "A shorter version of `summary` that describes the discount's value and what it applies to. Returns an empty string when the discount was deleted and is no longer available, or when an app sets its value.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111786,7 +111786,7 @@
           },
           {
             "name": "summary",
-            "description": "The summary of the discount.",
+            "description": "A merchant-facing summary of the discount, such as its value, what it applies to, and any prerequisites like a minimum purchase. Returns an empty string when the discount was deleted and is no longer available, or when an app sets its value.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111802,7 +111802,7 @@
           },
           {
             "name": "title",
-            "description": "The name of the discount.",
+            "description": "The title of the discount, as set by the discount that Shopify applied. Every platform discount has a title.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111818,7 +111818,7 @@
           },
           {
             "name": "totalAmount",
-            "description": "The discount total amount in shop currency.",
+            "description": "The total amount that the discount reduces the draft order by, in the shop currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -111834,7 +111834,7 @@
           },
           {
             "name": "totalAmountPriceSet",
-            "description": "The amount of money discounted, with values shown in both shop currency and presentment currency.",
+            "description": "The total amount that the discount reduces the draft order by, in shop and presentment currencies.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -124790,50 +124790,50 @@
       {
         "kind": "ENUM",
         "name": "FulfillmentOrderStatus",
-        "description": "The status of a fulfillment order.",
+        "description": "Where a [`FulfillmentOrder`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder) is in its lifecycle, from waiting for work to closed, as returned by its [`status`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder#field-status) field. Use it to find out whether work on a fulfillment order can start, has started, or has ended. It's separate from the fulfillment order's [`requestStatus`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder#field-requeststatus), which tracks fulfillment and cancellation requests sent to a fulfillment service.",
         "fields": null,
         "inputFields": null,
         "interfaces": null,
         "enumValues": [
           {
             "name": "OPEN",
-            "description": "The fulfillment order is ready for fulfillment.",
+            "description": "The fulfillment order is ready for fulfillment and no work on it has started. A new fulfillment order starts as `OPEN` unless it's on hold or scheduled. A fulfillment order also becomes `OPEN` when its last hold is released, or when [`fulfillmentOrderOpen`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderOpen) opens a scheduled fulfillment order. Creating a fulfillment for some of its line items, or a fulfillment service accepting its fulfillment request, changes the status to `IN_PROGRESS`.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "IN_PROGRESS",
-            "description": "The fulfillment order is being processed.",
+            "description": "Work on the fulfillment order has started, but some line items aren't fulfilled yet. This happens when a fulfillment service accepts the fulfillment request, when a fulfillment is created for some of its line items, or when items are picked or packed. From API version 2026-04, an app can also report progress with [`fulfillmentOrderReportProgress`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderReportProgress). When all of its line items are fulfilled, the status changes to `CLOSED`.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CANCELLED",
-            "description": "The fulfillment order has been cancelled by the merchant.",
+            "description": "The fulfillment service accepted a cancellation request for the fulfillment order, with [`fulfillmentOrderAcceptCancellationRequest`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderAcceptCancellationRequest). The merchant can still fulfill the remaining line items, or move them, hold them, or request fulfillment again. Moving, holding, or requesting fulfillment again creates a replacement fulfillment order and closes this one. A fulfillment order that's canceled in another way, such as with [`fulfillmentOrderCancel`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderCancel), by canceling the order, by removing its line items with a refund or an order edit, or by merging it into another fulfillment order, ends as `CLOSED` instead.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "INCOMPLETE",
-            "description": "The fulfillment order cannot be completed as requested.",
+            "description": "Work on the fulfillment order started but stopped before all of its line items were fulfilled. This happens when the fulfillment service that accepted the fulfillment request can't ship the remaining line items and calls [`fulfillmentOrderClose`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderClose), or when Shopify can't issue a gift card in the fulfillment order. Only an `IN_PROGRESS` fulfillment order becomes `INCOMPLETE`. The merchant can still fulfill the remaining line items, or move them, hold them, or request fulfillment again. Moving, holding, or requesting fulfillment again creates a replacement fulfillment order and closes this one.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CLOSED",
-            "description": "The fulfillment order has been completed and closed.",
+            "description": "No work remains on the fulfillment order. This happens when all of its line items are fulfilled, or when the fulfillment order is canceled, replaced by another fulfillment order, or emptied because its line items were removed by a refund or an order edit. `CLOSED` is final: the status doesn't change again.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "SCHEDULED",
-            "description": "The fulfillment order is deferred and will be ready for fulfillment after the date and time specified in `fulfill_at`.",
+            "description": "The fulfillment order isn't ready for fulfillment until the date and time in its [`fulfillAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder#field-fulfillat) field. [`fulfillmentOrderOpen`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderOpen) changes the status to `OPEN` before then, and [`fulfillmentOrderReschedule`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderReschedule) changes the date.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "ON_HOLD",
-            "description": "The fulfillment order is on hold. The fulfillment process can't be initiated until the hold on the fulfillment order is released.",
+            "description": "The fulfillment order has one or more holds, listed in its [`fulfillmentHolds`](https://shopify.dev/docs/api/admin-graphql/latest/objects/FulfillmentOrder#field-fulfillmentholds) field, and work on it can't start or continue until they're released, for example with [`fulfillmentOrderReleaseHold`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderReleaseHold). Apps add holds with [`fulfillmentOrderHold`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/fulfillmentOrderHold). When the last hold is released, the status changes to `SCHEDULED` if `fulfillAt` is in the future, to `IN_PROGRESS` if work had already started, and to `OPEN` otherwise.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -152369,7 +152369,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| default | string | Filter by a case-insensitive search of multiple fields in a document. | | | - `query=Bob Norman`<br/> - `query=title:green hoodie` |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| market_condition_types | string | A comma-separated list of condition types. |\n| market_type | string |\n| name | string |\n| status | string | | - `ACTIVE`<br/> - `DRAFT` |\n| wildcard_company_location_with_country_code | string |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| default | string | Filter by a case-insensitive search of multiple fields in a document. | | | - `query=Bob Norman`<br/> - `query=title:green hoodie` |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| market_condition_types | string | Filter by the [`conditionTypes`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketConditions#field-conditionTypes) of the market's conditions. Valid values are lowercase [`MarketConditionType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketConditionType) values: `region`, `location`, and `company_location`. Separate values with commas to match markets that have a condition of any of the types. | | | - `market_condition_types:region`<br/> - `market_condition_types:region,company_location` |\n| market_type | string | Filter by the market's [`type`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-type) field. Valid values are the [`MarketType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketType) values, such as `REGION` or `COMPANY_LOCATION`, in any letter case. Separate values with commas to match markets of any of the types. | | | - `market_type:REGION`<br/> - `market_type:REGION,COMPANY_LOCATION` |\n| name | string | Filter by the market's [`name`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-name) field. | | | - `name:Canada` |\n| status | string | Filter by the market's [`status`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-status) field. Valid values are the [`MarketStatus`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketStatus) values, in any letter case. Separate values with commas to match markets with any of the statuses. | - `ACTIVE`<br/> - `DRAFT` | | - `status:ACTIVE`<br/> - `status:ACTIVE,DRAFT` |\n| wildcard_company_location_with_country_code | string | Filter by the markets that a company location in a country would match through a condition that applies to all company locations. Takes a two-letter country code, and returns markets for all company locations, region markets for that country or for all regions, and markets that combine all company locations with one of those regions. When the shop has no region for the country, region markets aren't included. When no active market matches, returns the markets for the shop's backup region instead. | | | - `wildcard_company_location_with_country_code:CA` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -153317,11 +153317,11 @@
       {
         "kind": "OBJECT",
         "name": "MarketCurrencySettings",
-        "description": "A market's currency settings.",
+        "description": "A [`Market`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market)'s currency configuration: the base currency that the market's buyers pay in, whether buyers see prices in their own local currency, and whether converted prices are rounded. Returned by the `currencySettings` field on `Market`. Set these values with the `currencySettings` input ([`MarketCurrencySettingsUpdateInput`](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/MarketCurrencySettingsUpdateInput)) of the [`marketCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketCreate) and [`marketUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/marketUpdate) mutations. Apps read it to find out which currency a market's buyers see prices in and pay in.",
         "fields": [
           {
             "name": "baseCurrency",
-            "description": "The currency which this market's customers must use if local currencies are disabled.",
+            "description": "The currency that buyers in this market see prices in and pay in when `localCurrencies` is `false`. Returned as a [`CurrencySetting`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CurrencySetting), which includes the currency's code and name, whether the currency is enabled, and the manual exchange rate, if one is set.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -153337,7 +153337,7 @@
           },
           {
             "name": "localCurrencies",
-            "description": "Whether or not local currencies are enabled. If enabled, then prices will\nbe converted to give each customer the best experience based on their\nregion. If disabled, then all customers in this market will see prices\nin the market's base currency.",
+            "description": "Whether buyers in this market see prices in their local currency. When `true`, prices are converted into the currency of the buyer's country if the shop has that currency enabled. When `false`, all buyers in the market see prices in the market's base currency (`baseCurrency`). This field is `false` when the shop can't sell in multiple currencies, even if local currencies are turned on for the market. To sell in multiple currencies, the shop's own currency must be one that buyers can pay in, and the shop's payment gateway must support multiple currencies.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -153353,7 +153353,7 @@
           },
           {
             "name": "roundingEnabled",
-            "description": "Whether or not rounding is enabled on multi-currency prices.",
+            "description": "Whether prices that are converted from the shop's currency into another currency are rounded. When `true`, each converted price is rounded by the rounding rule for its currency, which by default rounds the price up to a fixed ending. When `false`, converted prices aren't rounded. Gift card prices are never rounded.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -172107,12 +172107,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "MetaobjectFieldInput",
-        "description": "The input fields for a metaobject field value.",
+        "description": "The input fields for the value of one field of a metaobject, as a key and a value. Mutations that create or update metaobjects, such as [`metaobjectCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectCreate), [`metaobjectUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectUpdate), and [`metaobjectUpsert`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectUpsert), take a list of these in their `fields` input field.",
         "fields": null,
         "inputFields": [
           {
             "name": "key",
-            "description": "The key of the field.",
+            "description": "The key of the field, for example `title`. The key must match the key of a field definition on the metaobject's [`MetaobjectDefinition`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MetaobjectDefinition).",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -172126,7 +172126,7 @@
           },
           {
             "name": "value",
-            "description": "The value of the field.",
+            "description": "The value of the field, as a string in the format of the field definition's [type](https://shopify.dev/docs/apps/build/metafields/list-of-data-types). A list or JSON type takes a JSON string, for example `[\"gid://shopify/Product/1\"]` for a list of product references, and a reference type takes the global ID of the referenced resource. An empty string leaves the field without a value, and on an update it clears the field's stored value.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -172146,12 +172146,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "MetaobjectHandleInput",
-        "description": "The input fields for retrieving a metaobject by handle.",
+        "description": "The input fields that identify a metaobject by its type and handle. The [`metaobjectByHandle`](https://shopify.dev/docs/api/admin-graphql/latest/queries/metaobjectByHandle) query uses them to find a metaobject. The [`metaobjectUpsert`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectUpsert) mutation uses them to find the metaobject to update, or to set the type and handle of the metaobject that it creates.",
         "fields": null,
         "inputFields": [
           {
             "name": "type",
-            "description": "The type of the metaobject. Must match an existing metaobject definition type.",
+            "description": "The type of the metaobject, which is the `type` of its [`MetaobjectDefinition`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MetaobjectDefinition). For an [app-owned](https://shopify.dev/docs/apps/build/metaobjects#app-owned-metaobjects) type, use the `$app:` prefix, for example `$app:author`.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -172165,7 +172165,7 @@
           },
           {
             "name": "handle",
-            "description": "The handle of the metaobject to create or update.",
+            "description": "The handle of the metaobject, which is unique among the metaobjects of its type, for example `spring-sale`. `metaobjectByHandle` returns the metaobject with this handle. `metaobjectUpsert` updates the metaobject with this handle, or creates a metaobject with this handle when none exists and the mutation's input doesn't set a new handle.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -172382,12 +172382,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "MetaobjectUpsertInput",
-        "description": "The input fields for upserting a metaobject.",
+        "description": "The input fields for the `metaobject` argument of [`metaobjectUpsert`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectUpsert), which set the handle, field values, and capabilities of the metaobject that the mutation creates or updates. When the mutation creates a metaobject, include a value in `fields` for each required field of the definition, other than fields whose value the definition computes. When the mutation updates a metaobject, include only what you want to change.",
         "fields": null,
         "inputFields": [
           {
             "name": "handle",
-            "description": "The handle of the metaobject.",
+            "description": "A new handle for the metaobject. When the mutation updates a metaobject, the metaobject's handle changes to this value. When the mutation creates a metaobject, the metaobject gets this handle instead of the handle in the mutation's `handle` argument. When `null` or omitted, an updated metaobject keeps its handle and a created metaobject gets the handle in the `handle` argument.",
             "type": {
               "kind": "SCALAR",
               "name": "String",
@@ -172397,7 +172397,7 @@
           },
           {
             "name": "fields",
-            "description": "Values for fields. These are mapped by key to fields of the metaobject definition.",
+            "description": "A list of values for the metaobject's fields, each matched by its `key` to a field definition of the metaobject's definition. When the mutation updates a metaobject, only the fields in the list change, and a field with an empty `value` is cleared.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -172415,7 +172415,7 @@
           },
           {
             "name": "capabilities",
-            "description": "Capabilities for the metaobject.",
+            "description": "The [capability](https://shopify.dev/docs/apps/build/metaobjects/use-metaobject-capabilities) data to set on the metaobject, such as its publishing status or its online store template suffix. Each capability that you set must be enabled on the metaobject's definition. When the mutation updates a metaobject, capabilities that you leave out don't change.",
             "type": {
               "kind": "INPUT_OBJECT",
               "name": "MetaobjectCapabilityDataInput",
@@ -172435,7 +172435,7 @@
         "fields": [
           {
             "name": "metaobject",
-            "description": "The created or updated metaobject.",
+            "description": "The metaobject that the mutation created or updated. Returns `null` when the mutation returns user errors.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -174480,11 +174480,11 @@
           },
           {
             "name": "appRevokeAccessScopes",
-            "description": "Revokes previously granted access scopes from an app installation, allowing merchants to reduce an app's permissions without completely uninstalling it. This provides granular control over what data and functionality apps can access.\n\nFor example, if a merchant no longer wants an app to access customer information but still wants to use its inventory features, they can revoke the customer-related scopes while keeping inventory permissions active.\n\nUse the `appRevokeAccessScopes` mutation to:\n- Remove specific permissions from installed apps\n- Maintain app functionality while minimizing data exposure\n\nThe mutation returns details about which scopes were successfully revoked and any errors that prevented certain permissions from being removed.\n\nLearn more about [managing app permissions](https://shopify.dev/docs/apps/build/authentication-authorization/app-installation/manage-access-scopes#revoke-granted-scopes-dynamically).",
+            "description": "Revokes access scopes that the calling app was granted on the shop, without uninstalling the app. An app calls\nthis mutation on its own installation to give up optional access scopes that it no longer needs, for example\nafter a merchant turns off a feature that used them. The app must be installed on the shop.\n\nScopes in the app's declared required scopes, and the read scopes that its required write scopes imply, can't\nbe revoked. A read scope that the app holds only because it was granted the matching write scope can't be\nrevoked on its own. Listed scopes that the app wasn't granted are ignored. When the app revokes a write scope\nwhose matching read scope is declared as required, the app keeps the read scope.\n\nThe mutation returns the access scopes that it removed. To get a revoked optional scope back, the app\n[requests it again](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes#request-new-access-scopes-dynamically).\nTo remove the app from the shop entirely, use\n[`appUninstall`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/appUninstall). From\n2027-01, to give up a write scope but keep its read access, use\n[`appDowngradeAccessScopes`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/appDowngradeAccessScopes).\n\nLearn more about [revoking granted scopes](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes#revoke-granted-scopes-dynamically).",
             "args": [
               {
                 "name": "scopes",
-                "description": "The list of scope handles to revoke.",
+                "description": "A list of access scope handles to revoke, such as `read_products` or `write_discounts`. Each handle must be a known access scope. Only scopes that the app was granted, and that aren't in its declared required scopes or implied by them, can be revoked. A read scope that the app holds only through the matching write scope can't be revoked on its own. Scopes that the app wasn't granted are ignored.",
                 "type": {
                   "kind": "NON_NULL",
                   "name": null,
@@ -176341,11 +176341,11 @@
           },
           {
             "name": "collectionUpdate",
-            "description": "Updates a [collection](https://shopify.dev/docs/api/admin-graphql/latest/objects/Collection),\nmodifying its properties, products, or publication settings. Collections help organize\n[products](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product) together\nin the [online store](https://shopify.dev/docs/apps/build/online-store) and\nother [sales channels](https://shopify.dev/docs/apps/build/sales-channels).\n\nUse the `collectionUpdate` mutation to programmatically modify collections in scenarios such as:\n\n- Updating collection details, like title, description, or image\n- Modifying SEO metadata for better search visibility\n- Changing which products are included in a collection by updating its rules, sources, or conditions\n- Updating custom data using [metafields](https://shopify.dev/docs/apps/build/custom-data/metafields)\n\nCollections can include products manually and can also include products automatically based on rules, sources,\nor conditions. When product membership is updated through rules, sources, or conditions, the operation might\nbe processed asynchronously. In these cases, the mutation returns a [`job`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Job) object\nthat you can use to track the progress of the update.\n\nTo publish or unpublish collections to specific sales channels, use the dedicated\n[`publishablePublish`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/publishablePublish) and\n[`publishableUnpublish`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/publishableUnpublish) mutations.\n\nLearn more about [using metafields with collection conditions](https://shopify.dev/docs/apps/build/custom-data/metafields/use-metafield-capabilities).",
+            "description": "Updates an existing [collection](https://shopify.dev/docs/api/admin-graphql/latest/objects/Collection).\nCollections group [products](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product)\nso that customers can browse them in the [online store](https://shopify.dev/docs/apps/build/online-store)\nand other [sales channels](https://shopify.dev/docs/apps/build/sales-channels).\n\nUse the `collectionUpdate` mutation to change a collection's details, such as its title, description, handle,\nimage, SEO title and description, sort order, theme template, and\n[metafields](https://shopify.dev/docs/apps/build/custom-data/metafields),\nand to change which products the collection includes. The mutation changes only the fields that you pass,\nexcept that passing `seo` sets both the SEO title and the SEO description, and clears the one that you leave\nout.\n\nYou identify the collection to update by its ID. From API version 2026-07, pass the ID and the changes in the\n`collection` argument, a\n[`CollectionUpdateInput`](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/CollectionUpdateInput).\nIt changes which products the collection includes by creating, updating, and deleting the collection's sources.\nIn earlier versions, pass them in the `input` argument, a\n[`CollectionInput`](https://shopify.dev/docs/api/admin-graphql/latest/input-objects/CollectionInput),\nwhich changes the products of a collection with conditions through its `ruleSet`. From 2026-07, `input` is\ndeprecated. When you update a collection through `input`, you can't pass its `products` or `publications`\nfields.\n\nThe mutation returns the updated collection. When an update through the deprecated `input` argument changes\nthe collection's conditions, it can also return a\n[`Job`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Job) that updates the\ncollection's products in the background. When you pass the `collection` argument, the `job` field is always\n`null`.\n\nUse these mutations for related tasks:\n\n- [`publishablePublish`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/publishablePublish)\nand [`publishableUnpublish`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/publishableUnpublish):\nPublish the collection to sales channels, or unpublish it from them.\n- [`collectionReorderProducts`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/collectionReorderProducts):\nChange the order of the products in a collection whose sort order is `MANUAL`.\n- [`collectionDelete`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/collectionDelete):\nDelete the collection.\n\nLearn more about [using metafields with collection conditions](https://shopify.dev/docs/apps/build/custom-data/metafields/use-metafield-capabilities).",
             "args": [
               {
                 "name": "collection",
-                "description": "The properties and sources to use when updating the collection.",
+                "description": "The ID of the collection to update and the changes to make to it, including changes to its sources.\nAvailable from API version 2026-07. Pass either `collection` or the deprecated `input` argument. When you\npass both, the mutation uses `collection` and ignores `input`. When you pass neither, the request fails.",
                 "type": {
                   "kind": "INPUT_OBJECT",
                   "name": "CollectionUpdateInput",
@@ -185814,11 +185814,11 @@
           },
           {
             "name": "metaobjectUpsert",
-            "description": "Creates or updates a [`Metaobject`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Metaobject) based on its handle. If a metaobject with the specified handle exists, the mutation updates it with the provided field values. If no matching metaobject exists, the mutation creates a new one.\n\nThe handle serves as a unique identifier within a metaobject type. Field values map to the [`MetaobjectDefinition`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MetaobjectDefinition)'s field keys and overwrite existing values during updates.",
+            "description": "Creates or updates a [`Metaobject`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Metaobject) that's identified by its type and handle. If a metaobject of that type has the handle, then the mutation updates it. Otherwise, the mutation creates a metaobject with that type and handle. Use this mutation to sync entries from another system without first checking whether each one exists. To create a metaobject with a generated handle, use [`metaobjectCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectCreate). To update a metaobject by its ID, use [`metaobjectUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/metaobjectUpdate).\n\nThe type must be the type of a [`MetaobjectDefinition`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MetaobjectDefinition) on the shop, or of a [standard metaobject definition](https://shopify.dev/docs/apps/build/metaobjects/list-of-standard-definitions) that the mutation enables when it creates the metaobject. Field values are matched to the keys of the definition's fields. When the mutation updates a metaobject, the `fields` of the `metaobject` argument change only the fields that they include. From API version 2026-07, you can pass `values` instead of `metaobject` to replace all the metaobject's field values. The mutation returns the created or updated metaobject.",
             "args": [
               {
                 "name": "handle",
-                "description": "The identifier of the metaobject to upsert.",
+                "description": "The type and handle of the metaobject to update. When no metaobject of that type has the handle, the mutation creates one with this type and handle.",
                 "type": {
                   "kind": "NON_NULL",
                   "name": null,
@@ -185832,7 +185832,7 @@
               },
               {
                 "name": "metaobject",
-                "description": "The parameters to upsert the metaobject. Only the fields you provide are updated. Cannot be used in conjunction with `values`.",
+                "description": "The handle, field values, and capabilities to write to the metaobject. When the metaobject exists, only the fields that you include change. Pass exactly one of `metaobject` and `values`.",
                 "type": {
                   "kind": "INPUT_OBJECT",
                   "name": "MetaobjectUpsertInput",
@@ -185842,7 +185842,7 @@
               },
               {
                 "name": "values",
-                "description": "The values of the metaobject as a JSON object keyed by field definition key. This is a full replacement — omitted keys are cleared on an existing record. Cannot be used in conjunction with `metaobject`.",
+                "description": "The metaobject's field values as a JSON object keyed by field definition key, for example `{\"title\": \"Spring sale\"}`. The object replaces every field value: when the metaobject exists, the fields whose keys you leave out are cleared. Each key must be a field key of the metaobject's definition. A JSON array or object value is stored as a JSON string, and an empty string or `null` leaves the field without a value. With `values`, the mutation doesn't change the metaobject's handle or capabilities. Pass exactly one of `values` and `metaobject`.",
                 "type": {
                   "kind": "SCALAR",
                   "name": "JSON",
@@ -187156,11 +187156,11 @@
           },
           {
             "name": "orderRiskAssessmentCreate",
-            "description": "Creates a risk assessment for a specific order using the provided risk level and facts. Shopify sends an `orders/risk_assessment_changed` webhook when the assessment is created.",
+            "description": "Creates a risk assessment for an [order](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order)\non behalf of the app that makes the request. Fraud prevention and risk analysis apps use this mutation to\nshare a risk level for an order, and the facts behind it, with the merchant.\n\nThe order must belong to the shop, and it can't be deleted or fully fulfilled. An assessment can include up to\n20 facts. Each new assessment replaces the app's previous assessment for the same order. If the\nrisk level and facts match the app's current assessment for the order, then the mutation returns that assessment\nand doesn't create a new one.\n\nThe mutation returns the app's\n[`OrderRiskAssessment`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderRiskAssessment).\nThe assessment appears alongside Shopify's assessment and other apps' assessments in the order's\n[`risk`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderRiskSummary) field, and\nShopify updates the order's risk recommendation from those assessments. Shopify sends an\n`orders/risk_assessment_changed` webhook when it creates a new assessment.",
             "args": [
               {
                 "name": "orderRiskAssessmentInput",
-                "description": "The input for creating an order risk assessment.",
+                "description": "The order to assess, the risk level that the app assigns to it, and the facts that support that risk level.",
                 "type": {
                   "kind": "NON_NULL",
                   "name": null,
@@ -191793,7 +191793,7 @@
           },
           {
             "name": "shippingPackageUpdate",
-            "description": "Updates a shipping package.",
+            "description": "Updates one of the shop's saved shipping packages. A shipping package is a box, envelope, soft pack, or carrier flat-rate package that the merchant saved with its outside dimensions and empty weight, for use when calculating shipping rates and buying shipping labels.\n\nThe mutation changes the package's name, type, dimensions, or weight, and can make the package the shop's default package. It changes only the fields that you include in `shippingPackage`: `name` and `type` keep their current values when you leave them out. The dimensions and weight are saved together, so when you include either one, include both. If you send `dimensions` without `weight`, then the package's saved weight is cleared, and if you send `weight` without `dimensions`, then the update fails.\n\nSetting `default` to `false` doesn't unset the shop's current default package. You can't update a carrier flat-rate package, or change a package's type to `FLAT_RATE`.\n\nTo make a package the default without changing it, including a carrier flat-rate package, use [`shippingPackageMakeDefault`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/shippingPackageMakeDefault). To remove a package, use [`shippingPackageDelete`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/shippingPackageDelete).",
             "args": [
               {
                 "name": "id",
@@ -191811,7 +191811,7 @@
               },
               {
                 "name": "shippingPackage",
-                "description": "Specifies the input fields for a shipping package.",
+                "description": "The new values for the shipping package. Only the fields that you include change.",
                 "type": {
                   "kind": "NON_NULL",
                   "name": null,
@@ -202160,32 +202160,32 @@
       {
         "kind": "ENUM",
         "name": "OrderAdjustmentInputDiscrepancyReason",
-        "description": "Discrepancy reasons for order adjustments.",
+        "description": "The reason a merchant gives for a refund discrepancy, passed as `discrepancyReason` to\n[`refundCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/refundCreate).\nA refund discrepancy is the difference between the calculated refund amount and the refund's actual\ntransaction amounts. Shopify records that difference as an order adjustment and stores this reason on it,\nwhich you can read from\n[`OrderAdjustment.reason`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderAdjustment#field-OrderAdjustment.fields.reason).\nThe reason isn't used when the refund fully refunds the order.",
         "fields": null,
         "inputFields": null,
         "interfaces": null,
         "enumValues": [
           {
             "name": "RESTOCK",
-            "description": "The discrepancy reason is restocking.",
+            "description": "The difference is due to restocking. This value only records the reason and doesn't restock inventory. `OrderAdjustment.reason` returns it as `RESTOCK`.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "DAMAGE",
-            "description": "The discrepancy reason is damage.",
+            "description": "The difference is due to damaged items. `OrderAdjustment.reason` returns it as `DAMAGE`.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CUSTOMER",
-            "description": "The discrepancy reason is customer.",
+            "description": "The difference is due to a reason related to the customer. `OrderAdjustment.reason` returns it as `CUSTOMER`.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "OTHER",
-            "description": "The discrepancy reason is not one of the predefined reasons.",
+            "description": "The difference is due to a reason that none of the other values covers. This is the default when `discrepancyReason` is omitted or `null`. `OrderAdjustment.reason` returns it as `REFUND_DISCREPANCY`.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -209043,12 +209043,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "OrderRiskAssessmentCreateInput",
-        "description": "The input fields for creating an order risk assessment.",
+        "description": "The input fields for creating an order risk assessment with the [`orderRiskAssessmentCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderRiskAssessmentCreate) mutation. Every field is required: the order to assess, the risk level that the app assigns to it, and the facts that support that risk level.",
         "fields": null,
         "inputFields": [
           {
             "name": "orderId",
-            "description": "The ID of the order to assess.",
+            "description": "The ID of the order to assess. The order must belong to the shop, and it can't be deleted or fully fulfilled.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -209062,7 +209062,7 @@
           },
           {
             "name": "riskLevel",
-            "description": "The risk level assigned to the order.",
+            "description": "The risk level that the app assigns to the order, such as `HIGH`, `MEDIUM`, or `LOW`. The created assessment returns this value in its `riskLevel` field.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -209076,7 +209076,7 @@
           },
           {
             "name": "facts",
-            "description": "Facts to include with the risk assessment. Up to 20 facts can be provided.",
+            "description": "A list of facts that explain the risk level, such as signals that the app found in the order. Up to 20 facts can be provided. Pass an empty list to create an assessment without facts.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -209251,12 +209251,12 @@
       {
         "kind": "INPUT_OBJECT",
         "name": "OrderRiskAssessmentFactInput",
-        "description": "The input fields for a risk assessment fact.",
+        "description": "The input fields for one fact in an order risk assessment that's created with the [`orderRiskAssessmentCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderRiskAssessmentCreate) mutation. A fact describes a signal that the app found and whether it raises or lowers the order's risk.",
         "fields": null,
         "inputFields": [
           {
             "name": "sentiment",
-            "description": "Indicates whether the fact contributes negatively, neutrally, or positively to risk.",
+            "description": "Whether the fact increases the order's risk (`NEGATIVE`), lowers it (`POSITIVE`), or doesn't affect it (`NEUTRAL`).",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -209270,7 +209270,7 @@
           },
           {
             "name": "description",
-            "description": "Descriptions longer than 256 characters are truncated.",
+            "description": "A short explanation of the fact, such as `The billing and shipping addresses are in different countries.` Can't be blank. Descriptions longer than 256 characters are truncated to that length, ending with `...`.",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -210177,11 +210177,11 @@
       {
         "kind": "OBJECT",
         "name": "OrderTransaction",
-        "description": "The `OrderTransaction` object represents a payment transaction that's associated with an order. An order\ntransaction is a specific action or event that happens within the context of an order, such as a customer paying\nfor a purchase or receiving a refund, or other payment-related activity.\n\nUse the `OrderTransaction` object to capture the complete lifecycle of a payment, from initial\nauthorization to final settlement, including refunds and currency exchanges. Common use cases for using the\n`OrderTransaction` object include:\n\n- Processing new payments for orders\n- Managing payment authorizations and captures\n- Processing refunds for returned items\n- Tracking payment status and errors\n- Managing multi-currency transactions\n- Handling payment gateway integrations\n\nEach `OrderTransaction` object has a [`kind`](https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderTransactionKind)\nthat defines the type of transaction and a [`status`](https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderTransactionStatus)\nthat indicates the current state of the transaction. The object stores detailed information about payment\nmethods, gateway processing, and settlement details.\n\nLearn more about [payment processing](https://help.shopify.com/manual/payments)\nand [payment gateway integrations](https://www.shopify.com/ca/payment-gateways).",
+        "description": "A payment action on an [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order),\nsuch as an authorization, capture, sale, refund, or void. Its\n[`kind`](https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderTransactionKind) says which action\nit records and its [`status`](https://shopify.dev/docs/api/admin-graphql/latest/enums/OrderTransactionStatus)\nsays whether it succeeded. A capture, void, or refund points to the transaction it acts on through\n`parentTransaction`. Apps read order transactions to reconcile payments and to check what's left to capture or refund.\nMutations such as [`orderCapture`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/orderCapture),\n[`transactionVoid`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/transactionVoid), and\n[`refundCreate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/refundCreate) create them.",
         "fields": [
           {
             "name": "accountNumber",
-            "description": "The masked account number associated with the payment method.",
+            "description": "The masked identifier of the payment method used for the order transaction, such as a masked card number (`•••• •••• •••• 4242`) or a masked gift card code. The value is an empty string when no identifier is recorded.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210209,7 +210209,7 @@
           },
           {
             "name": "amountRoundingSet",
-            "description": "The rounding adjustment applied on the cash amount in shop and presentment currencies.",
+            "description": "The cash rounding adjustment applied to the order transaction's amount, in shop and presentment currencies. Returns `null` when no rounding adjustment was applied.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210221,7 +210221,7 @@
           },
           {
             "name": "amountSet",
-            "description": "The amount and currency of the transaction in shop and presentment currencies.",
+            "description": "The amount of money that the order transaction authorized, captured, or refunded, in shop and presentment currencies.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210265,7 +210265,7 @@
           },
           {
             "name": "authorizationExpiresAt",
-            "description": "The time when the authorization expires. This field is available only to stores on a Shopify Plus plan.",
+            "description": "The date and time when the authorization expires, in ISO 8601 format. After this time, the authorization can't be captured. Returns `null` when the order transaction isn't a successful authorization, or when the payment gateway didn't report an expiry time.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210277,7 +210277,7 @@
           },
           {
             "name": "createdAt",
-            "description": "Date and time when the transaction was created.",
+            "description": "The date and time when the order transaction was created, in ISO 8601 format.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210293,7 +210293,7 @@
           },
           {
             "name": "currencyExchangeAdjustment",
-            "description": "An adjustment on the transaction showing the amount lost or gained  due to fluctuations in the currency exchange rate.",
+            "description": "The amount gained or lost on a capture or refund because the exchange rate between the shop currency and the presentment currency changed since the parent transaction. A capture has an adjustment only when it captures the full authorized amount. Returns `null` for other kinds of order transactions, when the shop and presentment currencies are the same, or when the amount didn't change.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210305,7 +210305,7 @@
           },
           {
             "name": "device",
-            "description": "The Shopify Point of Sale device used to process the transaction.",
+            "description": "The Shopify POS device that processed the order transaction. Returns `null` when the order transaction wasn't processed on a Shopify POS device.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210317,7 +210317,7 @@
           },
           {
             "name": "errorCode",
-            "description": "A standardized error code, independent of the payment provider.",
+            "description": "The standardized reason that the order transaction failed, independent of the payment gateway. Returns `null` when the payment gateway didn't report an error code.",
             "args": [],
             "type": {
               "kind": "ENUM",
@@ -210329,7 +210329,7 @@
           },
           {
             "name": "fees",
-            "description": "The transaction fees charged on the order transaction. Only present for Shopify Payments transactions.",
+            "description": "A list of the fees that Shopify Payments charged on the order transaction. The list is empty when the order transaction wasn't processed by Shopify Payments.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210353,7 +210353,7 @@
           },
           {
             "name": "formattedGateway",
-            "description": "The human-readable payment gateway name used to process the transaction.",
+            "description": "The display name of the payment gateway that processed the order transaction, such as `Shopify Payments`. When the payment gateway is a generic credit card gateway, the value is the card company instead, such as `Visa`. When no payment gateway is recorded, the value is `No gateway - no payment received`.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210365,7 +210365,7 @@
           },
           {
             "name": "gateway",
-            "description": "The payment gateway used to process the transaction.",
+            "description": "The handle of the payment gateway that processed the order transaction, such as `shopify_payments`, `manual`, or `gift_card`. For a name to show to merchants, use `formattedGateway`. Returns `null` when no payment gateway is recorded on the order transaction.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210393,7 +210393,7 @@
           },
           {
             "name": "kind",
-            "description": "The kind of transaction.",
+            "description": "The payment action that the order transaction records, such as `AUTHORIZATION`, `CAPTURE`, `SALE`, `REFUND`, or `VOID`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210409,7 +210409,7 @@
           },
           {
             "name": "location",
-            "description": "The physical location where the transaction was processed.",
+            "description": "The location where the order transaction was processed, such as the retail store of a Shopify POS sale. Returns `null` when no location is recorded on the order transaction.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210421,7 +210421,7 @@
           },
           {
             "name": "manualPaymentGateway",
-            "description": "Whether the transaction is processed by manual payment gateway.",
+            "description": "Whether the order transaction was processed by a manual payment gateway, such as cash on delivery or a bank deposit, where the merchant collects the money outside Shopify.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210437,7 +210437,7 @@
           },
           {
             "name": "manuallyCapturable",
-            "description": "Whether the transaction can be manually captured.",
+            "description": "Whether the payment that the order transaction belongs to can be resolved manually, such as by marking it as paid, instead of through the payment gateway. This is `true` when the payment has a pending sale, an authorization that's about to expire, or a failed capture, and the payment isn't voided or fully captured.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210465,7 +210465,7 @@
           },
           {
             "name": "maximumRefundableV2",
-            "description": "Specifies the available amount with currency to refund on the gateway.\nThis value is only available for transactions of type `SuggestedRefund`.",
+            "description": "The maximum amount, with currency, that the payment gateway can refund for a suggested refund.\nOnly order transactions whose `kind` is `SUGGESTED_REFUND` have this value. For every other order transaction, the value is `null`.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210477,7 +210477,7 @@
           },
           {
             "name": "multiCapturable",
-            "description": "Whether the transaction can be captured multiple times.",
+            "description": "Whether the authorization that the order transaction belongs to can be captured in several partial captures instead of one. The value depends on the payment gateway and the payment method.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210493,7 +210493,7 @@
           },
           {
             "name": "order",
-            "description": "The associated order.",
+            "description": "The order that the order transaction pays for or refunds.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210505,7 +210505,7 @@
           },
           {
             "name": "parentTransaction",
-            "description": "The associated parent transaction, for example the authorization of a capture.",
+            "description": "The order transaction that this order transaction acts on, such as the authorization that a capture or void settles, or the sale or capture that a refund returns. Returns `null` for an order transaction that starts a payment, such as an authorization or a sale.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210517,7 +210517,7 @@
           },
           {
             "name": "paymentDetails",
-            "description": "The payment details for the transaction.",
+            "description": "The details of the payment method used for the order transaction, such as a card, a local payment method, a PayPal wallet, or Shop Pay Installments. Returns `null` when no payment details are recorded on the order transaction.",
             "args": [],
             "type": {
               "kind": "UNION",
@@ -210529,7 +210529,7 @@
           },
           {
             "name": "paymentIcon",
-            "description": "The payment icon to display for the transaction.",
+            "description": "The icon of the payment method used for the order transaction, such as a card company's logo, for display in an app. Returns `null` when no icon is available for the payment method.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210541,7 +210541,7 @@
           },
           {
             "name": "paymentId",
-            "description": "The payment ID associated with the transaction.",
+            "description": "The payment reference ID of the order transaction, such as `c12345678.1` or `#1001.1`. The format depends on how the payment was processed.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210565,7 +210565,7 @@
           },
           {
             "name": "processedAt",
-            "description": "Date and time when the transaction was processed.",
+            "description": "The date and time when the order transaction was processed, in ISO 8601 format. Returns `null` when no processing time is recorded.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210577,7 +210577,7 @@
           },
           {
             "name": "receiptJson",
-            "description": "The transaction receipt that the payment gateway attaches to the transaction.\n> **Note:** This field is **gateway-specific** and **not a stable contract**.\n> Its structure and contents can vary by payment gateway and may change without notice.\n> Apps **shouldn't parse or rely on this field for business logic**; prefer typed fields on `OrderTransaction` and related objects.",
+            "description": "The receipt, as JSON, that the payment gateway attached to the order transaction.\n> Note: This field is specific to each payment gateway and isn't a stable contract.\n> Its structure and contents vary by payment gateway and can change without notice.\n> Apps shouldn't parse or rely on this field for business logic.\n> Use the typed fields on `OrderTransaction` and related objects instead.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210589,7 +210589,7 @@
           },
           {
             "name": "settlementCurrency",
-            "description": "The settlement currency.",
+            "description": "The currency that Shopify Payments settles the order transaction in, which is the default payout currency of the shop's Shopify Payments account. Returns `null` when the order transaction wasn't processed by Shopify Payments.",
             "args": [],
             "type": {
               "kind": "ENUM",
@@ -210601,7 +210601,7 @@
           },
           {
             "name": "settlementCurrencyRate",
-            "description": "The rate used when converting the transaction amount to settlement currency.",
+            "description": "The exchange rate used to convert the order transaction's amount from its presentment currency to the currency in `settlementCurrency`. The value is `1` when the two currencies are the same. Returns `null` when `settlementCurrency` is `null`.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -210613,7 +210613,7 @@
           },
           {
             "name": "shopifyPaymentsSet",
-            "description": "Contains all Shopify Payments information related to an order transaction. This field is available only to stores on a Shopify Plus plan.",
+            "description": "The Shopify Payments details of the order transaction, such as its extended authorization and refund details. Returns `null` when the order transaction wasn't processed by Shopify Payments.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -210625,7 +210625,7 @@
           },
           {
             "name": "status",
-            "description": "The status of this transaction.",
+            "description": "The processing state of the order transaction, such as `SUCCESS`, `PENDING`, or `FAILURE`. When no state is recorded yet, the value is `AWAITING_RESPONSE`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210641,7 +210641,7 @@
           },
           {
             "name": "test",
-            "description": "Whether the transaction is a test transaction.",
+            "description": "Whether the order transaction was processed in test mode, so no real money moved.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -210693,7 +210693,7 @@
           },
           {
             "name": "user",
-            "description": "Staff member who was logged into the Shopify POS device when the transaction was processed.",
+            "description": "The staff member who was logged in to the Shopify POS device when the order transaction was processed. Returns `null` when no staff member is recorded on the order transaction.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -217961,7 +217961,7 @@
         "fields": [
           {
             "name": "catalog",
-            "description": "The catalog that the price list is associated with.",
+            "description": "The [catalog](https://shopify.dev/docs/api/admin-graphql/latest/interfaces/Catalog) that uses the price list. The catalog's contexts, such as markets, company locations, or apps, determine which buyers see the price list's prices. Returns `null` when no catalog uses the price list.",
             "args": [],
             "type": {
               "kind": "INTERFACE",
@@ -217989,7 +217989,7 @@
           },
           {
             "name": "currency",
-            "description": "The currency for fixed prices associated with this price list.",
+            "description": "The [currency](https://shopify.dev/docs/api/admin-graphql/latest/enums/CurrencyCode) of the fixed prices on the price list, such as `EUR`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -218005,7 +218005,7 @@
           },
           {
             "name": "fixedPricesCount",
-            "description": "The number of fixed prices on the price list.",
+            "description": "The number of fixed prices on the price list, one for each product variant that has a fixed price. Product variants whose prices are calculated from the price list's adjustment aren't counted.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -218037,7 +218037,7 @@
           },
           {
             "name": "name",
-            "description": "The unique name of the price list, used as a human-readable identifier.",
+            "description": "The name of the price list, used as a human-readable identifier. When you create or rename a price list, the name must be unique among the shop's price lists, matched case-sensitively, and can have at most 255 characters.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -218053,7 +218053,7 @@
           },
           {
             "name": "parent",
-            "description": "Relative adjustments to other prices.",
+            "description": "The [adjustment](https://shopify.dev/docs/api/admin-graphql/latest/objects/PriceListParent) that calculates relative prices on the price list: a percentage increase or decrease in `adjustment`, and how compare-at prices are set in `settings`. Relative prices apply to product variants that don't have a fixed price on the price list.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -218065,11 +218065,11 @@
           },
           {
             "name": "prices",
-            "description": "A list of prices associated with the price list.",
+            "description": "A list of [`PriceListPrice`](https://shopify.dev/docs/api/admin-graphql/latest/objects/PriceListPrice) objects, one for each of the shop's product variants. A fixed price is set on the price list for a product variant. A relative price is calculated from the product variant's price using the price list's [`parent`](https://shopify.dev/docs/api/admin-graphql/latest/objects/PriceListParent) adjustment.\n\nUse `originType` to return only fixed or only relative prices, and `query` to filter by product or product variant ID. Results are sorted by product variant ID by default.",
             "args": [
               {
                 "name": "originType",
-                "description": "The origin of this price, either fixed (defined on the price list)\n               or relative (calculated using an adjustment via a price list parent configuration).",
+                "description": "Filter the prices by their origin. `FIXED` returns only product variants that have a fixed price on the price list. `RELATIVE` returns only product variants without a fixed price, whose prices are calculated from the price list's adjustment. When omitted, prices for all of the shop's product variants are returned.",
                 "type": {
                   "kind": "ENUM",
                   "name": "PriceListPriceOriginType",
@@ -218129,7 +218129,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| product_id | id |\n| variant_id | id |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| product_id | id | Filter by the product [`id`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Product#field-id) field. | | | - `product_id:8474977763649` |\n| variant_id | id | Filter by the product variant [`id`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant#field-id) field. | | | - `variant_id:44867707150632` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -218152,11 +218152,11 @@
           },
           {
             "name": "quantityRules",
-            "description": "A list of quantity rules associated with the price list, ordered by product variants.",
+            "description": "A list of [`QuantityRule`](https://shopify.dev/docs/api/admin-graphql/latest/objects/QuantityRule) objects for the price list's product variants. A quantity rule sets the minimum, maximum, and increment quantities that a buyer can purchase of a product variant. Results are sorted by ID by default.",
             "args": [
               {
                 "name": "originType",
-                "description": "Whether the quantity rule is fixed (defined on the price list) or relative\n(the default quantity rule for the shop).",
+                "description": "Filter the quantity rules by their origin. `FIXED` returns only quantity rules set on the price list. `RELATIVE` returns a default quantity rule, with a minimum and increment of 1 and no maximum, for each product variant that has no quantity rule on the price list. When omitted, a quantity rule for every product variant in the shop is returned.",
                 "type": {
                   "kind": "ENUM",
                   "name": "QuantityRuleOriginType",
@@ -244521,7 +244521,7 @@
           },
           {
             "name": "checkoutAndAccountsConfigurations",
-            "description": "List of checkout and accounts configurations on a shop.",
+            "description": "Returns a paginated list of the shop's published and draft\n[`CheckoutAndAccountsConfiguration`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration)\nobjects. A configuration packages the branding settings, UI extensions, and overrides that customize a\nstore's checkout and customer accounts.\n\nUse the `query` argument to narrow the list, for example to the published configuration with\n`is_published:true`. The list is sorted by `ID` by default. Use `sortKey` and `reverse` to change the order.\n\nTo get one configuration by its ID, use the\n[`checkoutAndAccountsConfiguration`](https://shopify.dev/docs/api/admin-graphql/latest/queries/checkoutAndAccountsConfiguration)\nquery. To change a configuration, use the\n[`checkoutAndAccountsConfigurationUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/checkoutAndAccountsConfigurationUpdate)\nmutation.",
             "args": [
               {
                 "name": "first",
@@ -244585,7 +244585,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| is_published | boolean |\n| one_page_checkout_enabled | boolean |\n| typ_osp_pages_enabled | boolean |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| is_published | boolean | Filter by whether the configuration is the shop's published configuration, as its [`isPublished`](https://shopify.dev/docs/api/admin-graphql/latest/objects/CheckoutAndAccountsConfiguration#field-isPublished) field returns. | | | - `is_published:true` |\n| one_page_checkout_enabled | boolean | Filter by whether the configuration's checkout uses the one-page layout instead of the three-page layout. A configuration that doesn't store this setting matches neither `true` nor `false`. | | | - `one_page_checkout_enabled:true` |\n| typ_osp_pages_enabled | boolean | Filter by whether the configuration's setting that turns on the thank you and order status pages built with checkout extensibility is `true`. A configuration that doesn't store this setting matches neither `true` nor `false`. | | | - `typ_osp_pages_enabled:true` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -250199,11 +250199,11 @@
           },
           {
             "name": "markets",
-            "description": "Returns a paginated list of [`Market`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market) objects configured for the shop. Markets match buyers based on defined conditions to deliver customized shopping experiences.\n\nFilter markets by [`MarketType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketType) and [`MarketStatus`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketStatus), search by name, and control sort order. Retrieve market configurations including [`MarketCurrencySettings`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketCurrencySettings), [`MarketWebPresence`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketWebPresence) objects, and [`MarketConditions`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketConditions).\n\nLearn more about [Shopify Markets](https://shopify.dev/docs/apps/build/markets).",
+            "description": "Returns a paginated list of [`Market`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market) objects configured for the shop. Markets match buyers based on defined conditions to deliver customized shopping experiences.\n\nFilter markets by [`MarketType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketType) and [`MarketStatus`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketStatus), search by name, and control sort order. Results are sorted by `NAME` in ascending order by default. Use the `sortKey` and `reverse` arguments to change the order. The list is paginated with cursors through the `first`, `last`, `after`, and `before` arguments. Retrieve market configurations including [`MarketCurrencySettings`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketCurrencySettings), [`MarketWebPresence`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketWebPresence) objects, and [`MarketConditions`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketConditions).\n\nLearn more about [Shopify Markets](https://shopify.dev/docs/apps/build/markets).",
             "args": [
               {
                 "name": "type",
-                "description": "Filters markets by type.",
+                "description": "Filters markets by their [`MarketType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketType). When `null`, the default, markets of every type are included.",
                 "type": {
                   "kind": "ENUM",
                   "name": "MarketType",
@@ -250273,7 +250273,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| default | string | Filter by a case-insensitive search of multiple fields in a document. | | | - `query=Bob Norman`<br/> - `query=title:green hoodie` |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| market_condition_types | string | A comma-separated list of condition types. |\n| market_type | string |\n| name | string |\n| status | string | | - `ACTIVE`<br/> - `DRAFT` |\n| wildcard_company_location_with_country_code | string |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| default | string | Filter by a case-insensitive search of multiple fields in a document. | | | - `query=Bob Norman`<br/> - `query=title:green hoodie` |\n| created_at | time | Filter by creation date and time. | | | - `created_at:>'2020-10-21T23:39:20Z'`<br/> - `created_at:<now`<br/> - `created_at:<='2024'` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| market_condition_types | string | Filter by the [`conditionTypes`](https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketConditions#field-conditionTypes) of the market's conditions. Valid values are lowercase [`MarketConditionType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketConditionType) values: `region`, `location`, and `company_location`. Separate values with commas to match markets that have a condition of any of the types. | | | - `market_condition_types:region`<br/> - `market_condition_types:region,company_location` |\n| market_type | string | Filter by the market's [`type`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-type) field. Valid values are the [`MarketType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketType) values, such as `REGION` or `COMPANY_LOCATION`, in any letter case. Separate values with commas to match markets of any of the types. | | | - `market_type:REGION`<br/> - `market_type:REGION,COMPANY_LOCATION` |\n| name | string | Filter by the market's [`name`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-name) field. | | | - `name:Canada` |\n| status | string | Filter by the market's [`status`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Market#field-status) field. Valid values are the [`MarketStatus`](https://shopify.dev/docs/api/admin-graphql/latest/enums/MarketStatus) values, in any letter case. Separate values with commas to match markets with any of the statuses. | - `ACTIVE`<br/> - `DRAFT` | | - `status:ACTIVE`<br/> - `status:ACTIVE,DRAFT` |\n| wildcard_company_location_with_country_code | string | Filter by the markets that a company location in a country would match through a condition that applies to all company locations. Takes a two-letter country code, and returns markets for all company locations, region markets for that country or for all regions, and markets that combine all company locations with one of those regions. When the shop has no region for the country, region markets aren't included. When no active market matches, returns the markets for the shop's backup region instead. | | | - `wildcard_company_location_with_country_code:CA` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -253806,7 +253806,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| src | string |\n| updated_at | time |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time | Filter by the date and time when the script tag was created. This query parameter filters by the [`createdAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ScriptTag#field-createdAt) field. | | | - `created_at:>2025-10-21`<br/> - `created_at:<now` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| src | string | Filter by the URL of the remote script that the script tag loads. This query parameter filters by the [`src`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ScriptTag#field-src) field. | | | - `src:'https://example.com/script.js'` |\n| updated_at | time | Filter by the date and time when the script tag was last updated. This query parameter filters by the [`updatedAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ScriptTag#field-updatedAt) field. | | | - `updated_at:>2025-10-21`<br/> - `updated_at:<now` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -254557,7 +254557,7 @@
               },
               {
                 "name": "query",
-                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time | Filter by the creation date of the payment request receipt. | | | - `created_at:2021-01-01`<br/> - `created_at:2021-01-01..2021-01-02`<br/> - `created_at:<now`<br/> - `created_at:<2024-01-01` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| source_identifier | string | Filter by the source identifier of the payment request receipt. | | | - `source_identifier:1282823` |\n| state | string | Filter by the state of the payment request receipt. Options include: - COMPLETED - FAILED - PENDING - PROCESSING | | | - `state:COMPLETED` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
+                "description": "A filter made up of terms, connectives, modifiers, and comparators.\n| name | type | description | acceptable_values | default_value | example_use |\n| ---- | ---- | ---- | ---- | ---- | ---- |\n| created_at | time | Filter by the date and time when the payment request receipt was created. This filter uses the [`createdAt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestReceipt#field-createdAt) field. A date or time without a time zone is read in the shop's time zone. | | | - `created_at:2021-01-01`<br/> - `created_at:2021-01-01..2021-01-02`<br/> - `created_at:<now`<br/> - `created_at:<2024-01-01` |\n| id | id | Filter by `id` range. | | | - `id:1234`<br/> - `id:>=1234`<br/> - `id:<=1234` |\n| source_identifier | string | Filter by the [`sourceIdentifier`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestReceipt#field-sourceIdentifier) field of the payment request receipt: the source identifier that the app provided when it created the Shop Pay payment request session. | | | - `source_identifier:1282823` |\n| state | string | Filter by the [`state`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestReceiptProcessingStatus#field-state) of the payment request receipt's processing status. Valid values are `READY`, `PROCESSING`, `ACTION_REQUIRED`, `COMPLETED`, and `FAILED`. Values aren't case-sensitive. | | | - `state:COMPLETED` |\nYou can apply one or more filters to a query. Learn more about [Shopify API search syntax](https://shopify.dev/api/usage/search-syntax).\n",
                 "type": {
                   "kind": "SCALAR",
                   "name": "String",
@@ -254729,11 +254729,11 @@
           },
           {
             "name": "staffMember",
-            "description": "Retrieves a [staff member](https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember) by ID. If no ID is provided, the query returns the staff member that's making the request. A staff member is a user who can access the Shopify admin to manage store operations.\n\nProvides staff member details such as email, name, and shop owner status. When querying the current user (with or without an ID), additional [private data](https://shopify.dev/docs/api/admin-graphql/latest/queries/staffMember#returns-StaffMember.fields.privateData) becomes available.",
+            "description": "Returns a [staff member](https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember) of the shop by ID. A staff member is a user who can access the Shopify admin to manage store operations. If you omit the `id` argument, then the query returns the staff member who's making the request, like the [`currentStaffMember`](https://shopify.dev/docs/api/admin-graphql/latest/queries/currentStaffMember) query.\n\nThe query returns `null` when the `id` doesn't match a staff member of the shop. It also returns `null` when you omit the `id` and no staff member is making the request, such as a request made with an app's offline access token.\n\nThe staff member's [`privateData`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StaffMember#field-StaffMember.fields.privateData) field is available only when the returned staff member is the user who's making the request.",
             "args": [
               {
                 "name": "id",
-                "description": "The ID of the staff member to return. If no ID is provided, then the staff member making the query (if any) is returned.",
+                "description": "The ID of the staff member to return, for example `gid://shopify/StaffMember/123456789`. Optional. When you omit it, the query returns the staff member who's making the request, or `null` when no staff member is making the request.",
                 "type": {
                   "kind": "SCALAR",
                   "name": "ID",
@@ -271140,11 +271140,11 @@
       {
         "kind": "OBJECT",
         "name": "SearchResult",
-        "description": "Represents an individual result returned from a search.",
+        "description": "A single resource that matches a search of the Shopify admin, such as a product, order, customer, or article. The `search` connection on the [`Shop`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Shop) object returns search results, and its `types` argument limits them to the resource types in [`SearchResultType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/SearchResultType). Apps use a search result to show a match's title, description, and image, link to the resource in the Shopify admin, or query the resource through the `reference` field.",
         "fields": [
           {
             "name": "description",
-            "description": "Returns the search result description text.",
+            "description": "Secondary text about the resource. Its content depends on the resource type: for example, a product's vendor, or an order's number, customer, and date. The value is `null` when the resource type has no secondary text or the resource has no value for it.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -271156,7 +271156,7 @@
           },
           {
             "name": "image",
-            "description": "Returns the Image resource presented to accompany a search result.",
+            "description": "An image that represents the resource, such as a product's image. The value is `null` when the resource type has no image, such as an order, or when the resource has no image.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -271168,7 +271168,7 @@
           },
           {
             "name": "reference",
-            "description": "Returns the resource represented by the search result.",
+            "description": "The resource that the search result represents. Use an inline fragment on the resource's type, such as `... on Product`, to query its fields.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -271184,7 +271184,7 @@
           },
           {
             "name": "title",
-            "description": "Returns the resource title.",
+            "description": "The display title of the resource. Its text depends on the resource type: for example, a product's title, or a label with an order's number.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -271200,7 +271200,7 @@
           },
           {
             "name": "url",
-            "description": "Returns the absolute URL to the resource in the search result.",
+            "description": "The absolute URL of the resource's page. For most resource types, such as products and orders, it's the resource's page in the Shopify admin.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -278302,11 +278302,11 @@
       {
         "kind": "OBJECT",
         "name": "ShippingLabel",
-        "description": "The optional shipping label for this fulfillment.",
+        "description": "A carrier label that's bought through Shopify Shipping for a fulfillment order's shipment. A successful [`shippingLabelPurchase`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/shippingLabelPurchase) returns its labels in the `shippingLabels` field of [`ShippingLabelPurchaseResult`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShippingLabelPurchaseResult), and the `shippingLabel` query returns one label by ID. Read a label to get its printable documents, its tracking details, the location it ships from, and whether it's printed or can be cancelled.",
         "fields": [
           {
             "name": "cancellable",
-            "description": "Indicates whether the label is cancellable or not.",
+            "description": "Whether the label can be cancelled (voided) now. `false` when the label isn't purchased or can't be voided with the carrier.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -278338,7 +278338,7 @@
           },
           {
             "name": "location",
-            "description": "The location of the shipping origin. This will be null when the shipping origin is unknown.",
+            "description": "The location that the package ships from. `null` when the label has no origin location.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -278350,7 +278350,7 @@
           },
           {
             "name": "printed",
-            "description": "Indicates whether the label was printed or not.",
+            "description": "Whether the label has been printed. `true` once the label is printed or marked as printed in Shopify admin. Each document in `shippingDocuments` has its own `printedAt` time.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -278366,7 +278366,7 @@
           },
           {
             "name": "shippingDocuments",
-            "description": "The documents for a shipping label.",
+            "description": "A list of the label's printable documents, such as the label itself and customs forms, with each document's type, file format, and URL. Empty when the label has no documents.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -278390,7 +278390,7 @@
           },
           {
             "name": "trackingInfo",
-            "description": "Tracking information for the shipping label.",
+            "description": "The carrier's tracking number, carrier name, and tracking URL for the shipment.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -284337,11 +284337,11 @@
       {
         "kind": "OBJECT",
         "name": "ShopPayPaymentRequest",
-        "description": "Represents a Shop Pay payment request.",
+        "description": "A snapshot of the cart that an app sent to Shop Pay with the Storefront API's\n[`shopPayPaymentRequestSessionSubmit`](https://shopify.dev/docs/api/storefront/latest/mutations/shopPayPaymentRequestSessionSubmit)\nmutation: its line items, discounts, shipping, totals, and currency, plus the buyer's shipping address. It's\nstored on the [`ShopPayPaymentRequestReceipt`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestReceipt) and returned by its `paymentRequest` field, which\nthe [`shopPayPaymentRequestReceipt`](https://shopify.dev/docs/api/admin-graphql/latest/queries/shopPayPaymentRequestReceipt) and [`shopPayPaymentRequestReceipts`](https://shopify.dev/docs/api/admin-graphql/latest/queries/shopPayPaymentRequestReceipts) queries read.\nShop Pay charges only `total`. The other amounts and the line items are display data from the merchant's cart.",
         "fields": [
           {
             "name": "discounts",
-            "description": "The discounts for the payment request order.",
+            "description": "A list of the order-level [discounts](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestDiscount) that the app sent with the request, each with a label and an\namount. Discounts on individual line items are on `lineItems`, and discounts on shipping are on\n`totalShippingPrice`. An empty list means the request has no order-level discounts.",
             "args": [],
             "type": {
               "kind": "LIST",
@@ -284361,7 +284361,7 @@
           },
           {
             "name": "lineItems",
-            "description": "The line items for the payment request.",
+            "description": "A list of the [line items](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestLineItem) in the merchant's cart, as the app sent them. They're display data for\nthe buyer: Shop Pay doesn't match them to the shop's product variants. The list is empty when the request\nhas no line items.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284385,7 +284385,7 @@
           },
           {
             "name": "presentmentCurrency",
-            "description": "The presentment currency for the payment request.",
+            "description": "The currency that the buyer pays in. `total` is always in this currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284401,7 +284401,7 @@
           },
           {
             "name": "selectedDeliveryMethodType",
-            "description": "The delivery method type for the payment request.",
+            "description": "How the buyer receives the order: `SHIPPING` or `PICKUP`. See\n[`ShopPayPaymentRequestDeliveryMethodType`](https://shopify.dev/docs/api/admin-graphql/latest/enums/ShopPayPaymentRequestDeliveryMethodType). Defaults to `SHIPPING` when the app didn't set a\ndelivery method type.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284417,7 +284417,7 @@
           },
           {
             "name": "shippingAddress",
-            "description": "The shipping address for the payment request.",
+            "description": "The [shipping address](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestContactField) that the buyer chose in Shop Pay. Shop Pay reads it from the buyer's payment\nmethod when the payment request is submitted, not from the app's request. Returns `null` when the buyer's\npayment method has no shipping address.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -284429,7 +284429,7 @@
           },
           {
             "name": "shippingLines",
-            "description": "The shipping lines for the payment request.",
+            "description": "A list of the [shipping lines](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestShippingLine) that the app sent with the request, each with a label, a code, and an\namount. The list is empty when the request has no shipping lines.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284453,7 +284453,7 @@
           },
           {
             "name": "subtotal",
-            "description": "The subtotal amount for the payment request.",
+            "description": "The subtotal that the app sent with the request. It's display data from the merchant's cart: Shop Pay\ndoesn't recalculate it from `lineItems` and doesn't charge it.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284469,7 +284469,7 @@
           },
           {
             "name": "total",
-            "description": "The total amount for the payment request.",
+            "description": "The amount that Shop Pay charges the buyer. It's always in `presentmentCurrency`. It's the only amount on\nthe payment request that Shop Pay charges: `subtotal`, `totalShippingPrice`, `totalTax`, `discounts`, and\n`lineItems` are display data from the merchant's cart.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -284485,7 +284485,7 @@
           },
           {
             "name": "totalShippingPrice",
-            "description": "The total shipping price for the payment request.",
+            "description": "The [shipping total](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPayPaymentRequestTotalShippingPrice) that the app sent with the request, with its original and final amounts and its\nshipping discounts. Returns `null` when the request has no shipping total.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -284497,7 +284497,7 @@
           },
           {
             "name": "totalTax",
-            "description": "The total tax for the payment request.",
+            "description": "The total tax that the app sent with the request. Returns `null` when the request has no total tax.",
             "args": [],
             "type": {
               "kind": "OBJECT",
@@ -285572,7 +285572,7 @@
       {
         "kind": "OBJECT",
         "name": "ShopPlan",
-        "description": "The shop's billing plan and subscription details. Indicates the plan tier (such as Basic, Advanced, or Plus), whether the shop has a Shopify Plus subscription, and if it's a dev store for testing.",
+        "description": "The Shopify plan that a shop is on, returned by the [`Shop.plan`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Shop#field-Shop.fields.plan) field. Includes the plan's public name and whether the shop is a Shopify Plus store or a development store. Apps read this object to adapt to the merchant's plan, such as turning on features that only some plans support, or to recognize development stores that are used for building and testing instead of selling.",
         "fields": [
           {
             "name": "displayName",
@@ -285592,7 +285592,7 @@
           },
           {
             "name": "partnerDevelopment",
-            "description": "Whether the shop is a partner development shop for testing purposes.",
+            "description": "Whether the shop is a development store, which is used to build and test apps and themes instead of selling to customers. Returns `true` for development stores that partners create, including Plus partner sandbox stores, and for app development stores.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -285608,7 +285608,7 @@
           },
           {
             "name": "publicDisplayName",
-            "description": "The public display name of the shop's billing plan. Possible values are: Advanced, Agentic, Agentic Enterprise, Basic, Development, Grow, Inactive, Lite, Other, Paused, Plus, Plus Trial, Retail, Shop Component, Shop Component Plus, Staff Business, Starter, and Trial.",
+            "description": "The name of the shop's Shopify plan as merchants see it, such as `Basic`, `Grow`, `Advanced`, or `Plus`. Use this field to tell plans apart, including plans that [`shopifyPlus`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPlan#field-ShopPlan.fields.shopifyPlus) doesn't report as Shopify Plus, such as `Plus Trial` and `Shop Component Plus`. The value comes from the plan of the shop's active subscription. When the shop has no active subscription, it comes from the shop's stored plan, which can give values such as `Paused` or `Inactive`. A plan without its own public name returns `Other`. Possible values are: Advanced, Agentic, Agentic Enterprise, Basic, Development, Grow, Inactive, Lite, Other, Paused, Plus, Plus Trial, Retail, Shop Component, Shop Component Plus, Staff Business, Starter, and Trial.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -285624,7 +285624,7 @@
           },
           {
             "name": "shopifyPlus",
-            "description": "Whether the shop has a Shopify Plus subscription.",
+            "description": "Whether the shop is on the Shopify Plus plan. Also `true` for Plus partner sandbox stores, which partners use to build and test for Shopify Plus merchants. Returns `false` during a Plus trial and on some other plans that [`publicDisplayName`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPlan#field-ShopPlan.fields.publicDisplayName) reports as `Plus` or `Shop Component Plus`. To tell plans apart, use `publicDisplayName`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -285886,56 +285886,56 @@
       {
         "kind": "ENUM",
         "name": "ShopPolicyType",
-        "description": "Available shop policy types.",
+        "description": "The type of a shop's legal policy, such as its refund policy or privacy policy. [`ShopPolicy`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopPolicy) returns it in `type` to identify which policy a record is, and [`shopPolicyUpdate`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/shopPolicyUpdate) takes it in `ShopPolicyInput.type` to choose which policy to write. A shop has at most one active policy of each type, so updating a type that already has a policy changes that policy.",
         "fields": null,
         "inputFields": null,
         "interfaces": null,
         "enumValues": [
           {
             "name": "REFUND_POLICY",
-            "description": "The refund policy.",
+            "description": "The shop's refund policy, which tells customers whether and how they can return items and get refunds.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "SHIPPING_POLICY",
-            "description": "The shipping policy.",
+            "description": "The shop's shipping policy, which tells customers how and where the shop ships orders.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "PRIVACY_POLICY",
-            "description": "The privacy policy.",
+            "description": "The shop's privacy policy, which tells customers what personal information the shop collects and how it uses and shares that information.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "TERMS_OF_SERVICE",
-            "description": "The terms of service.",
+            "description": "The shop's terms of service, which tell customers the terms they agree to when they use the online store and buy from it.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "TERMS_OF_SALE",
-            "description": "The terms of sale.",
+            "description": "The shop's terms of sale, which tell customers the conditions that apply when they buy from the shop.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "LEGAL_NOTICE",
-            "description": "The legal notice.",
+            "description": "The shop's legal notice, which tells customers which business operates the store, such as its legal business name and how to contact it.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "SUBSCRIPTION_POLICY",
-            "description": "The cancellation policy.",
+            "description": "The shop's cancellation policy for subscription purchases, titled Cancellation policy in the Shopify admin, which tells customers how they can cancel a subscription. When the shop sells subscriptions, `shopPolicyUpdate` returns a user error for a blank body. When it doesn't, a blank body removes the policy.",
             "isDeprecated": false,
             "deprecationReason": null
           },
           {
             "name": "CONTACT_INFORMATION",
-            "description": "The contact information.",
+            "description": "The shop's contact information, which tells customers how to reach the business, such as its name, address, email, and phone number.",
             "isDeprecated": false,
             "deprecationReason": null
           }
@@ -287237,11 +287237,11 @@
       {
         "kind": "OBJECT",
         "name": "ShopifyPaymentsAdjustmentOrder",
-        "description": "The adjustment order object.",
+        "description": "An order that a Shopify Payments balance adjustment is attributed to, with the gross, fee, and net amounts of the attributed order transaction. Apps read it from the `adjustmentsOrders` field of a [`ShopifyPaymentsBalanceTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsBalanceTransaction) to find the [`Order`](https://shopify.dev/docs/api/admin-graphql/latest/objects/Order) behind an adjustment. Currently, only Shop Cash adjustments return adjustment orders.",
         "fields": [
           {
             "name": "amount",
-            "description": "The amount of the adjustment order.",
+            "description": "The gross amount of the order transaction that the adjustment is attributed to, before fees. `fees` and `net` use the same currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287257,7 +287257,7 @@
           },
           {
             "name": "fees",
-            "description": "The fee of the adjustment order.",
+            "description": "The fees deducted from the order transaction's amount, including tax on those fees. The value is zero when no fees apply. Uses the same currency as `amount`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287273,7 +287273,7 @@
           },
           {
             "name": "link",
-            "description": "The link to the adjustment order.",
+            "description": "The URL of the order's page in the Shopify admin.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287289,7 +287289,7 @@
           },
           {
             "name": "name",
-            "description": "The name of the adjustment order.",
+            "description": "The name of the order, such as `#1001`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287305,7 +287305,7 @@
           },
           {
             "name": "net",
-            "description": "The net of the adjustment order.",
+            "description": "The amount of the order transaction after `fees` are deducted. When no fees apply, `net` equals `amount`. Uses the same currency as `amount`.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287321,7 +287321,7 @@
           },
           {
             "name": "orderTransactionId",
-            "description": "The ID of the order transaction.",
+            "description": "The numeric ID of the [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that the adjustment is attributed to.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287838,11 +287838,11 @@
       {
         "kind": "OBJECT",
         "name": "ShopifyPaymentsBankAccount",
-        "description": "A bank account that can receive payouts.",
+        "description": "A bank account that a merchant set up to receive [`ShopifyPaymentsPayout`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsPayout) transfers from their [`ShopifyPaymentsAccount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsAccount). Apps reach it through the account's `bankAccounts` connection or by ID. An account can have bank accounts in several currencies. Only redacted account details are exposed.",
         "fields": [
           {
             "name": "accountNumberLastDigits",
-            "description": "The last digits of the account number (the rest is redacted).",
+            "description": "The final digits of the bank account number. The rest of the number is redacted, and the number of digits returned can vary between bank accounts.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287858,7 +287858,7 @@
           },
           {
             "name": "bankName",
-            "description": "The name of the bank.",
+            "description": "The name of the bank where the account is held. Returns `null` when the bank name isn't known.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -287870,7 +287870,7 @@
           },
           {
             "name": "country",
-            "description": "The country of the bank.",
+            "description": "The country where the bank account is held.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287886,7 +287886,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date that the bank account was created.",
+            "description": "The date and time when the bank account was created.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -287902,7 +287902,7 @@
           },
           {
             "name": "currency",
-            "description": "The currency of the bank account.",
+            "description": "The currency that payouts to this bank account are made in.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -288041,7 +288041,7 @@
           },
           {
             "name": "status",
-            "description": "The status of the bank account.",
+            "description": "The verification state of the bank account, as a [`ShopifyPaymentsBankAccountStatus`](https://shopify.dev/docs/api/admin-graphql/latest/enums/ShopifyPaymentsBankAccountStatus) value. The status changes as the bank account is validated and when a payout to it fails.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -290440,11 +290440,11 @@
       {
         "kind": "OBJECT",
         "name": "ShopifyPaymentsPayoutSchedule",
-        "description": "The payment schedule for a payments account.",
+        "description": "How often Shopify Payments pays out a merchant's balance, and on which day. Returned by the [`payoutSchedule`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsAccount#field-ShopifyPaymentsAccount.fields.payoutSchedule) field of [`ShopifyPaymentsAccount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsAccount). The `interval` decides which anchor applies: `weeklyAnchor` for weekly payouts and `monthlyAnchor` for monthly payouts. Apps read the schedule to show merchants when funds arrive.",
         "fields": [
           {
             "name": "interval",
-            "description": "The interval at which payouts are sent to the connected bank account.",
+            "description": "How often payouts are sent, as a [`ShopifyPaymentsPayoutInterval`](https://shopify.dev/docs/api/admin-graphql/latest/enums/ShopifyPaymentsPayoutInterval) value. `DAILY` pays out each business day. `WEEKLY` pays out on the day in `weeklyAnchor`. `MONTHLY` pays out on the day in `monthlyAnchor`. `MANUAL` means payouts aren't sent automatically.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -290460,7 +290460,7 @@
           },
           {
             "name": "monthlyAnchor",
-            "description": "The day of the month funds will be paid out.\n\nThe value can be any day of the month from the 1st to the 31st.\nIf the payment interval is set to monthly, this value will be used.\nPayouts scheduled between 29-31st of the month are sent on the last day of shorter months.",
+            "description": "The day of the month that payouts are sent when `interval` is `MONTHLY`, from `1` to `31`. When the value is `29`, `30`, or `31` and a month has fewer days, the payout is sent on the last day of that month. For other intervals, this field isn't used and can be `null`.",
             "args": [],
             "type": {
               "kind": "SCALAR",
@@ -290472,7 +290472,7 @@
           },
           {
             "name": "weeklyAnchor",
-            "description": "The day of the week funds will be paid out.\n\nThe value can be any weekday from Monday to Friday.\nIf the payment interval is set to weekly, this value will be used.",
+            "description": "The day of the week that payouts are sent when `interval` is `WEEKLY`. The value is a weekday from `MONDAY` to `FRIDAY`. For other intervals, this field isn't used and can be `null`.",
             "args": [],
             "type": {
               "kind": "ENUM",
@@ -291040,7 +291040,7 @@
       {
         "kind": "ENUM",
         "name": "ShopifyPaymentsTransactionType",
-        "description": "The possible types of transactions.",
+        "description": "The type of a Shopify Payments balance transaction, returned by the `type` field of [`ShopifyPaymentsBalanceTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsBalanceTransaction). The type tells an app what kind of money movement changed the balance, such as charges, refunds, disputes, reserves, payouts, fees, lending remittances, Shop Cash, Shopify Collective payments, and Managed Markets duties, taxes, and shipping costs. In API versions where a newer transaction type isn't available yet, that type is returned as `ADJUSTMENT`.",
         "fields": null,
         "inputFields": null,
         "interfaces": null,
@@ -295113,7 +295113,7 @@
           },
           {
             "name": "amount",
-            "description": "The amount of the transaction.",
+            "description": "The amount that the transaction changed the account's balance by, in the account's currency. Credit and debit revert transactions have a positive amount. Debit and expiration transactions have a negative amount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295129,7 +295129,7 @@
           },
           {
             "name": "balanceAfterTransaction",
-            "description": "The balance of the account after the transaction.",
+            "description": "The account's balance immediately after the transaction was applied, in the account's currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295145,7 +295145,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the transaction was created.",
+            "description": "The date and time when the transaction was created. For an expiration transaction, this is when the credit expired.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295161,7 +295161,7 @@
           },
           {
             "name": "event",
-            "description": "The event that caused the store credit account transaction.",
+            "description": "The [`StoreCreditSystemEvent`](https://shopify.dev/docs/api/admin-graphql/latest/enums/StoreCreditSystemEvent) that caused the transaction. For example, credits and debits made with the [`storeCreditAccountCredit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountCredit) and [`storeCreditAccountDebit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountDebit) mutations have the `ADJUSTMENT` event, and store credit used to pay for a one-time order has the `ORDER_PAYMENT` event.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295205,7 +295205,7 @@
           },
           {
             "name": "origin",
-            "description": "The origin of the store credit account transaction.",
+            "description": "The [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that caused the transaction, such as the order payment that spent the store credit or the refund that returned it. Returns `null` when no order transaction caused the transaction, such as for credits and debits made with the `storeCreditAccountCredit` and `storeCreditAccountDebit` mutations. When an order transaction is linked but the app doesn't have access to the `OrderTransaction` object, the field returns an access-denied error.",
             "args": [],
             "type": {
               "kind": "UNION",
@@ -295461,7 +295461,7 @@
           },
           {
             "name": "amount",
-            "description": "The amount of the transaction.",
+            "description": "The amount that the transaction changed the account's balance by, in the account's currency. Credit and debit revert transactions have a positive amount. Debit and expiration transactions have a negative amount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295477,7 +295477,7 @@
           },
           {
             "name": "balanceAfterTransaction",
-            "description": "The balance of the account after the transaction.",
+            "description": "The account's balance immediately after the transaction was applied, in the account's currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295493,7 +295493,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the transaction was created.",
+            "description": "The date and time when the transaction was created. For an expiration transaction, this is when the credit expired.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295525,7 +295525,7 @@
           },
           {
             "name": "event",
-            "description": "The event that caused the store credit account transaction.",
+            "description": "The [`StoreCreditSystemEvent`](https://shopify.dev/docs/api/admin-graphql/latest/enums/StoreCreditSystemEvent) that caused the transaction. For example, credits and debits made with the [`storeCreditAccountCredit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountCredit) and [`storeCreditAccountDebit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountDebit) mutations have the `ADJUSTMENT` event, and store credit used to pay for a one-time order has the `ORDER_PAYMENT` event.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295557,7 +295557,7 @@
           },
           {
             "name": "origin",
-            "description": "The origin of the store credit account transaction.",
+            "description": "The [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that caused the transaction, such as the order payment that spent the store credit or the refund that returned it. Returns `null` when no order transaction caused the transaction, such as for credits and debits made with the `storeCreditAccountCredit` and `storeCreditAccountDebit` mutations. When an order transaction is linked but the app doesn't have access to the `OrderTransaction` object, the field returns an access-denied error.",
             "args": [],
             "type": {
               "kind": "UNION",
@@ -295607,7 +295607,7 @@
           },
           {
             "name": "amount",
-            "description": "The amount of the transaction.",
+            "description": "The amount that the transaction changed the account's balance by, in the account's currency. Credit and debit revert transactions have a positive amount. Debit and expiration transactions have a negative amount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295623,7 +295623,7 @@
           },
           {
             "name": "balanceAfterTransaction",
-            "description": "The balance of the account after the transaction.",
+            "description": "The account's balance immediately after the transaction was applied, in the account's currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295639,7 +295639,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the transaction was created.",
+            "description": "The date and time when the transaction was created. For an expiration transaction, this is when the credit expired.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295655,7 +295655,7 @@
           },
           {
             "name": "event",
-            "description": "The event that caused the store credit account transaction.",
+            "description": "The [`StoreCreditSystemEvent`](https://shopify.dev/docs/api/admin-graphql/latest/enums/StoreCreditSystemEvent) that caused the transaction. For example, credits and debits made with the [`storeCreditAccountCredit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountCredit) and [`storeCreditAccountDebit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountDebit) mutations have the `ADJUSTMENT` event, and store credit used to pay for a one-time order has the `ORDER_PAYMENT` event.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295687,7 +295687,7 @@
           },
           {
             "name": "origin",
-            "description": "The origin of the store credit account transaction.",
+            "description": "The [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that caused the transaction, such as the order payment that spent the store credit or the refund that returned it. Returns `null` when no order transaction caused the transaction, such as for credits and debits made with the `storeCreditAccountCredit` and `storeCreditAccountDebit` mutations. When an order transaction is linked but the app doesn't have access to the `OrderTransaction` object, the field returns an access-denied error.",
             "args": [],
             "type": {
               "kind": "UNION",
@@ -295880,7 +295880,7 @@
           },
           {
             "name": "amount",
-            "description": "The amount of the transaction.",
+            "description": "The amount that the transaction changed the account's balance by, in the account's currency. Credit and debit revert transactions have a positive amount. Debit and expiration transactions have a negative amount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295896,7 +295896,7 @@
           },
           {
             "name": "balanceAfterTransaction",
-            "description": "The balance of the account after the transaction.",
+            "description": "The account's balance immediately after the transaction was applied, in the account's currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295912,7 +295912,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the transaction was created.",
+            "description": "The date and time when the transaction was created. For an expiration transaction, this is when the credit expired.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295944,7 +295944,7 @@
           },
           {
             "name": "event",
-            "description": "The event that caused the store credit account transaction.",
+            "description": "The [`StoreCreditSystemEvent`](https://shopify.dev/docs/api/admin-graphql/latest/enums/StoreCreditSystemEvent) that caused the transaction. For example, credits and debits made with the [`storeCreditAccountCredit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountCredit) and [`storeCreditAccountDebit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountDebit) mutations have the `ADJUSTMENT` event, and store credit used to pay for a one-time order has the `ORDER_PAYMENT` event.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -295960,7 +295960,7 @@
           },
           {
             "name": "origin",
-            "description": "The origin of the store credit account transaction.",
+            "description": "The [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that caused the transaction, such as the order payment that spent the store credit or the refund that returned it. Returns `null` when no order transaction caused the transaction, such as for credits and debits made with the `storeCreditAccountCredit` and `storeCreditAccountDebit` mutations. When an order transaction is linked but the app doesn't have access to the `OrderTransaction` object, the field returns an access-denied error.",
             "args": [],
             "type": {
               "kind": "UNION",
@@ -295985,7 +295985,7 @@
       {
         "kind": "INTERFACE",
         "name": "StoreCreditAccountTransaction",
-        "description": "Interface for a store credit account transaction.",
+        "description": "An entry in a [`StoreCreditAccount`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccount)'s history that changes the account's balance. A [`StoreCreditAccountCreditTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccountCreditTransaction) adds store credit, and a [`StoreCreditAccountDebitTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccountDebitTransaction) spends it. A [`StoreCreditAccountDebitRevertTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccountDebitRevertTransaction) returns spent credit, for example when a store credit payment is refunded or voided. A [`StoreCreditAccountExpirationTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccountExpirationTransaction) removes a credit's unspent amount when it expires. The account's [`transactions`](https://shopify.dev/docs/api/admin-graphql/latest/objects/StoreCreditAccount#connection-transactions) connection returns these entries.",
         "fields": [
           {
             "name": "account",
@@ -296005,7 +296005,7 @@
           },
           {
             "name": "amount",
-            "description": "The amount of the transaction.",
+            "description": "The amount that the transaction changed the account's balance by, in the account's currency. Credit and debit revert transactions have a positive amount. Debit and expiration transactions have a negative amount.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -296021,7 +296021,7 @@
           },
           {
             "name": "balanceAfterTransaction",
-            "description": "The balance of the account after the transaction.",
+            "description": "The account's balance immediately after the transaction was applied, in the account's currency.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -296037,7 +296037,7 @@
           },
           {
             "name": "createdAt",
-            "description": "The date and time when the transaction was created.",
+            "description": "The date and time when the transaction was created. For an expiration transaction, this is when the credit expired.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -296053,7 +296053,7 @@
           },
           {
             "name": "event",
-            "description": "The event that caused the store credit account transaction.",
+            "description": "The [`StoreCreditSystemEvent`](https://shopify.dev/docs/api/admin-graphql/latest/enums/StoreCreditSystemEvent) that caused the transaction. For example, credits and debits made with the [`storeCreditAccountCredit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountCredit) and [`storeCreditAccountDebit`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/storeCreditAccountDebit) mutations have the `ADJUSTMENT` event, and store credit used to pay for a one-time order has the `ORDER_PAYMENT` event.",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -296069,7 +296069,7 @@
           },
           {
             "name": "origin",
-            "description": "The origin of the store credit account transaction.",
+            "description": "The [`OrderTransaction`](https://shopify.dev/docs/api/admin-graphql/latest/objects/OrderTransaction) that caused the transaction, such as the order payment that spent the store credit or the refund that returned it. Returns `null` when no order transaction caused the transaction, such as for credits and debits made with the `storeCreditAccountCredit` and `storeCreditAccountDebit` mutations. When an order transaction is linked but the app doesn't have access to the `OrderTransaction` object, the field returns an access-denied error.",
             "args": [],
             "type": {
               "kind": "UNION",
